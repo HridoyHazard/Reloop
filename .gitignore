@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+server/data/bookings.json
+server/data/e2e-bookings.json
+server/data/*.tmp
+server/uploads/
+*.log
+.DS_Store

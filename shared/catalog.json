@@ -1,0 +1,164 @@
+{
+  "discountPercent": 15,
+  "plannedRepairs": 220,
+  "impactAssumptions": {
+    "ewasteKgPerRepair": 0.2,
+    "co2eKgPerRepair": 12,
+    "note": "Illustrative planning assumptions only. To be validated against supplier and research data before launch."
+  },
+  "methods": [
+    {
+      "id": "studio",
+      "name": "East London studio",
+      "shortName": "Studio",
+      "tag": "Fastest",
+      "description": "Drop in at your slot. Most common repairs are same-day.",
+      "bookingNote": "Full address is shared after booking.",
+      "nextStep": "We'll confirm the exact studio address and check-in details before your slot."
+    },
+    {
+      "id": "popup",
+      "name": "Campus pop-up",
+      "shortName": "Campus pop-up",
+      "tag": "On campus",
+      "description": "Wednesday sessions at our student hub. Book ahead and skip the queue.",
+      "bookingNote": "Location confirmed after booking.",
+      "nextStep": "We'll confirm the exact campus desk location before your session."
+    },
+    {
+      "id": "postal",
+      "name": "Post it in",
+      "shortName": "Postal",
+      "tag": "From anywhere",
+      "description": "Send your device with a tracked service using our recyclable pack.",
+      "bookingNote": "Allow 3–5 working days.",
+      "nextStep": "We'll confirm the studio address and packing guide, then book your device in when it arrives."
+    }
+  ],
+  "brands": {
+    "phone": ["Apple", "Samsung", "Google", "Sony", "Xiaomi", "Huawei", "OnePlus", "Other"],
+    "laptop": ["Apple", "Dell", "HP", "Lenovo", "Asus", "Acer", "Microsoft", "Other"]
+  },
+  "repairs": [
+    {
+      "id": "phone-screen",
+      "category": "phone",
+      "name": "Screen replacement",
+      "tagline": "Cracked, blank or ghost-touching? See your screen properly again.",
+      "price": 59,
+      "duration": "45–60 min",
+      "includes": ["Grade-A replacement screen", "Fitting and touch/display test", "6-month parts & labour warranty"],
+      "popular": true
+    },
+    {
+      "id": "phone-battery",
+      "category": "phone",
+      "name": "Battery replacement",
+      "tagline": "Ending every day on 12%? A fresh battery gets you through.",
+      "price": 45,
+      "duration": "30–45 min",
+      "includes": ["New battery matched to your model", "Charging and safety check", "6-month parts & labour warranty"],
+      "popular": true
+    },
+    {
+      "id": "phone-charging-port",
+      "category": "phone",
+      "name": "Charging port repair",
+      "tagline": "Loose cable, slow charge or no charge at all.",
+      "price": 49,
+      "duration": "45–60 min",
+      "includes": ["Port clean or replacement", "Cable and charging test", "6-month parts & labour warranty"],
+      "popular": false
+    },
+    {
+      "id": "phone-back-glass",
+      "category": "phone",
+      "name": "Back glass replacement",
+      "tagline": "A cracked back doesn't have to mean a cracked case.",
+      "price": 55,
+      "duration": "60–90 min",
+      "includes": ["Rear glass replacement", "Camera and wireless-charge test", "6-month parts & labour warranty"],
+      "popular": false
+    },
+    {
+      "id": "phone-camera",
+      "category": "phone",
+      "name": "Camera repair",
+      "tagline": "Blurry photos, black frames or a cracked lens.",
+      "price": 65,
+      "duration": "60–90 min",
+      "includes": ["Rear camera module replacement", "Photo, video and focus test", "6-month parts & labour warranty"],
+      "popular": false
+    },
+    {
+      "id": "phone-diagnostic",
+      "category": "phone",
+      "name": "Diagnostic assessment",
+      "tagline": "Not sure what's wrong? Start here and get a clear next step.",
+      "price": 25,
+      "duration": "24–48 hours",
+      "includes": ["Full fault assessment", "Written quote before any work", "Fee credited if you go ahead with the repair"],
+      "popular": false
+    },
+    {
+      "id": "laptop-battery",
+      "category": "laptop",
+      "name": "Battery replacement",
+      "tagline": "Unplugged and over in 20 minutes? Time for a battery that lasts.",
+      "price": 69,
+      "duration": "60–90 min",
+      "includes": ["Replacement battery for your model", "Charge and battery-health check", "6-month parts & labour warranty"],
+      "popular": true
+    },
+    {
+      "id": "laptop-ssd",
+      "category": "laptop",
+      "name": "SSD upgrade",
+      "tagline": "Slow starts and full storage? A faster drive makes it feel new again.",
+      "price": 79,
+      "duration": "60–90 min",
+      "includes": ["256GB SSD included", "Drive health check and setup", "6-month parts & labour warranty"],
+      "popular": true
+    },
+    {
+      "id": "laptop-keyboard",
+      "category": "laptop",
+      "name": "Keyboard replacement",
+      "tagline": "Sticky keys or a dead row? Get your typing back.",
+      "price": 75,
+      "duration": "90–120 min",
+      "includes": ["Replacement keyboard", "Full key and backlight test", "6-month parts & labour warranty"],
+      "popular": true
+    },
+    {
+      "id": "laptop-screen",
+      "category": "laptop",
+      "name": "Screen replacement",
+      "tagline": "Cracked panel or lines across the display? See it clearly again.",
+      "price": 85,
+      "duration": "90–120 min",
+      "includes": ["Grade-A replacement panel", "Fitting and display test", "6-month parts & labour warranty"],
+      "popular": false
+    },
+    {
+      "id": "laptop-charging-port",
+      "category": "laptop",
+      "name": "Charging port repair",
+      "tagline": "Wobbly charger or no power? Let's get the connection back.",
+      "price": 59,
+      "duration": "60–90 min",
+      "includes": ["DC or USB-C port repair/replacement", "Charge and power test", "6-month parts & labour warranty"],
+      "popular": false
+    },
+    {
+      "id": "laptop-diagnostic",
+      "category": "laptop",
+      "name": "Diagnostic assessment",
+      "tagline": "Won't boot or behaving strangely? We'll find the starting point.",
+      "price": 25,
+      "duration": "24–48 hours",
+      "includes": ["Boot and hardware fault check", "Written quote before any work", "Fee credited if you go ahead with the repair"],
+      "popular": false
+    }
+  ]
+}

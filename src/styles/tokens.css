@@ -1,0 +1,97 @@
+/* ==========================================================================
+   ReLoop Tech — design tokens
+   Warm editorial repair-ticket system: forest, lime, cream, ink.
+   ========================================================================== */
+
+:root {
+  /* Brand colour */
+  --forest: #0b4a3b;
+  --forest-deep: #0d3d33;
+  --forest-dark: #082e26;
+  --teal: #149c80;
+  --teal-deep: #0a6e5b;
+  --teal-soft: #d9efe8;
+  --navy: #14213d;
+  --lime: #d8f25a;
+  --lime-soft: #eef8bd;
+  --cream: #f6f2e8;
+  --cream-deep: #ece5d6;
+  --paper: #fcfaf5;
+  --ink: #14201b;
+  --ink-soft: #3c4a43;
+  --muted: #5b665f;
+  --line: #d8d2c4;
+  --line-strong: #b9b2a2;
+
+  /* Feedback */
+  --danger: #a92b20;
+  --danger-dark: #7d1f17;
+  --danger-soft: #fbe7e3;
+  --warning: #8a5a06;
+  --warning-soft: #fdf1d6;
+  --success: #0a6e5b;
+  --success-soft: #d9efe8;
+
+  /* Typography */
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Manrope Variable', 'Manrope', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --text-xs: 0.78rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: clamp(1.15rem, 1.4vw, 1.3rem);
+  --text-xl: clamp(1.4rem, 2vw, 1.7rem);
+  --text-2xl: clamp(1.8rem, 2.6vw, 2.35rem);
+  --text-3xl: clamp(2.2rem, 3.6vw, 3.2rem);
+  --text-hero: clamp(2.7rem, 5.2vw, 4.6rem);
+
+  --leading-tight: 1.05;
+  --leading-snug: 1.2;
+  --leading-body: 1.65;
+
+  /* Layout */
+  --container: 1200px;
+  --container-narrow: 1040px;
+  --gutter: clamp(1.15rem, 4vw, 2.5rem);
+  --section-y: clamp(3.5rem, 7vw, 6.5rem);
+
+  /* Space scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  /* Shape */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 34px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(20, 32, 27, 0.06), 0 2px 6px rgba(20, 32, 27, 0.05);
+  --shadow-md: 0 10px 30px -18px rgba(11, 74, 59, 0.4), 0 2px 8px rgba(20, 32, 27, 0.06);
+  --shadow-lg: 0 30px 60px -30px rgba(8, 46, 38, 0.45), 0 10px 24px -16px rgba(8, 46, 38, 0.3);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-mid: 240ms;
+
+  /* Focus */
+  --focus-ring: 0 0 0 3px var(--paper), 0 0 0 6px var(--teal-deep);
+  --focus-ring-dark: 0 0 0 3px var(--forest-dark), 0 0 0 6px var(--lime);
+
+  /* Layers */
+  --z-header: 50;
+  --z-overlay: 60;
+
+  color-scheme: light;
+}
