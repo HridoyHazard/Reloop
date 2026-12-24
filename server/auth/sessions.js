@@ -30,6 +30,8 @@ export async function createSession({ sessions, userId, now = () => new Date() }
     tokenHash: hashToken(token),
     createdAt: at.toISOString(),
     expiresAt: new Date(at.getTime() + SESSION_TTL_MS).toISOString(),
+    // Real Date for the MongoDB TTL index (TTL ignores ISO strings).
+    expireAt: new Date(at.getTime() + SESSION_TTL_MS),
     lastSeenAt: at.toISOString(),
   });
 

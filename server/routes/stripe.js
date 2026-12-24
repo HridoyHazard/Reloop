@@ -68,7 +68,7 @@ export function createStripeWebhookRouter({
 
         let handled = false;
 
-        if (event.type === 'checkout.session.completed') {
+        if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
           const session = event.data?.object ?? {};
           const metadata = session.metadata ?? {};
           const subjectType = metadata.subjectType;
@@ -77,7 +77,18 @@ export function createStripeWebhookRouter({
           const paymentIntentId =
             typeof session.payment_intent === 'string' ? session.payment_intent : null;
 
-          if (subjectType === 'order' && typeof subjectId === 'string' && subjectId) {
+          const unpaid = Boolean(session.payment_status) && session.payment_status !== 'paid';
+          const order =
+            subjectType === 'order' && typeof subjectId === 'string' && subjectId
+              ? await repositories.orders.findById(subjectId)
+              : null;
+          const amountMismatch =
+            Boolean(order) &&
+            typeof session.amount_total === 'number' &&
+            session.amount_total !== order.amount?.totalPence;
+          if (unpaid || amountMismatch) {
+            console.error('Stripe payment not applied', { eventId: event.id, subjectId, unpaid, amountMismatch });
+          } else if (subjectType === 'order' && typeof subjectId === 'string' && subjectId) {
             try {
               await orderService.markPaid({
                 id: subjectId,
@@ -89,6 +100,11 @@ export function createStripeWebhookRouter({
               handled = true;
             } catch (error) {
               if (!(error instanceof OrderError)) throw error;
+              console.error('Stripe payment could not be applied to order', {
+                eventId: event.id,
+                subjectId,
+                code: error.code,
+              });
             }
           } else if (subjectType === 'tradeIn' && typeof subjectId === 'string' && subjectId) {
             try {
@@ -100,6 +116,18 @@ export function createStripeWebhookRouter({
               handled = true;
             } catch (error) {
               if (!(error instanceof TradeInError)) throw error;
+            }
+          }
+        }
+
+        if (event.type === 'checkout.session.expired') {
+          const meta = event.data?.object?.metadata ?? {};
+          if (meta.subjectType === 'order' && typeof meta.subjectId === 'string' && meta.subjectId) {
+            try {
+              await orderService.rollbackOrder({ id: meta.subjectId });
+              handled = true;
+            } catch (error) {
+              if (!(error instanceof OrderError)) throw error;
             }
           }
         }

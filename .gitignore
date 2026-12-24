@@ -12,3 +12,4 @@ server/data/*.tmp
 server/uploads/
 *.log
 .DS_Store
+UP_*.docx

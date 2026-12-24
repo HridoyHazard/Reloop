@@ -205,6 +205,51 @@ export const listingQuerySchema = z
     }
   });
 
+export const savedSearchSchema = z
+  .object({
+    category: z.preprocess(emptyQueryToUndefined, categorySchema.optional()),
+    brand: z.preprocess(
+      emptyQueryToUndefined,
+      z.string().trim().max(40, 'Brand filter must be 40 characters or fewer').optional(),
+    ),
+    model: z.preprocess(
+      emptyQueryToUndefined,
+      z.string().trim().max(80, 'Model filter must be 80 characters or fewer').optional(),
+    ),
+    condition: z.preprocess(emptyQueryToUndefined, conditionSchema.optional()),
+    minPrice: optionalQueryInteger('minimum price'),
+    maxPrice: optionalQueryInteger('maximum price'),
+    q: z.preprocess(
+      emptyQueryToUndefined,
+      z.string().trim().max(100, 'Search text must be 100 characters or fewer').optional(),
+    ),
+  })
+  .superRefine((data, ctx) => {
+    if (data.minPrice !== undefined && data.maxPrice !== undefined && data.minPrice > data.maxPrice) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['maxPrice'],
+        message: 'Maximum price must be at least the minimum price',
+      });
+    }
+    const hasFilter = [
+      data.category,
+      data.brand,
+      data.model,
+      data.condition,
+      data.minPrice,
+      data.maxPrice,
+      data.q,
+    ].some((value) => value !== undefined);
+    if (!hasFilter) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['filters'],
+        message: 'Choose at least one filter to save',
+      });
+    }
+  });
+
 export const listingRemovalSchema = z.object({
   reason: z
     .string({ required_error: 'Tell the seller why', invalid_type_error: 'Tell the seller why' })

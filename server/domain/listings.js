@@ -9,6 +9,7 @@ import {
   reportResolutionSchema,
   reportSchema,
 } from '../../shared/parts-validation.js';
+import { notifyMatchingSavedSearches } from './saved-searches.js';
 
 export const MARKET_PER_PAGE = 12;
 
@@ -198,6 +199,7 @@ export function createListingService({ repositories, now = () => new Date() }) {
       createdAt: at,
       updatedAt: at,
     });
+    await notifyMatchingSavedSearches({ repositories, listing: inserted, at });
     return toPublicListing(inserted);
   }
 
@@ -438,6 +440,13 @@ export function createListingService({ repositories, now = () => new Date() }) {
     const record = await listings.findById(id);
     if (!record) throw new ListingError(404, 'not_found', NOT_FOUND_LISTING);
     if (record.status === 'removed') return withSeller(record);
+    if (record.status === 'sold' || record.status === 'reserved') {
+      throw new ListingError(
+        409,
+        'invalid_transition',
+        'This listing is sold or reserved for a buyer, so it cannot be removed.',
+      );
+    }
 
     const at = now().toISOString();
     const updated = await listings.update(record._id, {
@@ -505,6 +514,7 @@ export function createListingService({ repositories, now = () => new Date() }) {
       summary: `Restored listing "${record.title}"`,
       at,
     });
+    await notifyMatchingSavedSearches({ repositories, listing: updated, at });
 
     return withSeller(updated);
   }

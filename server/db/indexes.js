@@ -7,7 +7,7 @@ const SPECS = {
   users: [{ keys: { email: 1 }, options: { unique: true, name: 'users_email_unique' } }],
   sessions: [
     { keys: { tokenHash: 1 }, options: { unique: true, name: 'sessions_token_unique' } },
-    { keys: { expiresAt: 1 }, options: { expireAfterSeconds: 0, name: 'sessions_expiry_ttl' } },
+    { keys: { expireAt: 1 }, options: { expireAfterSeconds: 0, name: 'sessions_expire_at_ttl' } },
     { keys: { userId: 1 }, options: { name: 'sessions_user' } },
   ],
   parts: [
@@ -43,6 +43,9 @@ const SPECS = {
   notifications: [
     { keys: { userId: 1, createdAt: -1 }, options: { name: 'notifications_user_created' } },
     { keys: { userId: 1, readAt: 1 }, options: { name: 'notifications_user_unread' } },
+  ],
+  savedSearches: [
+    { keys: { userId: 1, createdAt: -1 }, options: { name: 'saved_searches_user_created' } },
   ],
   payments: [{ keys: { subjectId: 1 }, options: { name: 'payments_subject' } }],
   auditLog: [{ keys: { at: -1 }, options: { name: 'audit_at' } }],

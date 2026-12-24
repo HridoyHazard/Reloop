@@ -15,6 +15,7 @@ export const COLLECTION_NAMES = [
   'images',
   'reports',
   'notifications',
+  'savedSearches',
   'payments',
   'auditLog',
   'webhookEvents',

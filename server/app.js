@@ -16,6 +16,8 @@ import { createAdminExchangeRouter, createExchangeRouter } from './routes/exchan
 import { createImagesRouter } from './routes/images.js';
 import { createAdminMarketRouter, createMarketRouter } from './routes/market.js';
 import { createAdminOrdersRouter, createOrdersRouter } from './routes/orders.js';
+import { createNotificationsRouter } from './routes/notifications.js';
+import { createSavedSearchesRouter } from './routes/saved-searches.js';
 import { createStripeWebhookRouter } from './routes/stripe.js';
 import { createRecordedProvider } from './payments/stripe.js';
 import { createStore } from './store.js';
@@ -110,6 +112,11 @@ export function createApp({
     });
 
   app.disable('x-powered-by');
+  // Set TRUST_PROXY (e.g. 1) when deployed behind a reverse proxy, so rate limits see real client IPs.
+  const trustProxy = process.env.TRUST_PROXY?.trim();
+  if (trustProxy) {
+    app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === 'true' ? true : trustProxy);
+  }
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -200,6 +207,14 @@ export function createApp({
   app.use(
     '/api/admin',
     createAdminOrdersRouter({ repositories, auth, now, enableRateLimit }),
+  );
+  app.use(
+    '/api/saved-searches',
+    createSavedSearchesRouter({ repositories, auth, now, enableRateLimit }),
+  );
+  app.use(
+    '/api/notifications',
+    createNotificationsRouter({ repositories, auth, now, enableRateLimit }),
   );
   app.use(
     '/api/market',
