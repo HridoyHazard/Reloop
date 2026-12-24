@@ -11,6 +11,8 @@ import { getAvailability, METHOD_RULES, validateBookingSlot } from './availabili
 import { createAuthMiddleware } from './auth/middleware.js';
 import { createMemoryDatabase, createRepositories } from './db/index.js';
 import { MAX_IMAGE_BYTES } from './images/storage.js';
+import { createAccountRouter } from './routes/account.js';
+import { createAdminUsersRouter } from './routes/admin-users.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createAdminExchangeRouter, createExchangeRouter } from './routes/exchange.js';
 import { createImagesRouter } from './routes/images.js';
@@ -217,12 +219,20 @@ export function createApp({
     createNotificationsRouter({ repositories, auth, now, enableRateLimit }),
   );
   app.use(
+    '/api/account',
+    createAccountRouter({ repositories, auth, enableRateLimit }),
+  );
+  app.use(
     '/api/market',
     createMarketRouter({ repositories, auth, now, enableRateLimit }),
   );
   app.use(
     '/api/admin',
     createAdminMarketRouter({ repositories, auth, now, enableRateLimit }),
+  );
+  app.use(
+    '/api/admin',
+    createAdminUsersRouter({ repositories, auth, now, enableRateLimit }),
   );
 
   app.get('/api/health', (_req, res) => {

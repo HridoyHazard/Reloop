@@ -1625,6 +1625,19 @@ p.mp-prose {
   font-size: var(--text-xl);
 }
 
+.dash__panel h3 {
+  margin-bottom: 0.65rem;
+  font-size: 1.1rem;
+}
+
+.dash__panel > .mp-stack > div {
+  padding-top: 0.25rem;
+}
+
+.dash__stat .dash__link {
+  margin-top: 0.25rem;
+}
+
 .dash__list {
   display: grid;
   gap: 0.75rem;
@@ -1706,6 +1719,14 @@ p.mp-prose {
   margin-top: 0.45rem;
   border-radius: 50%;
   background: var(--teal-deep);
+}
+
+.dash__notification:not(.dash__notification--unread) .dash__notification-dot {
+  background: var(--line);
+}
+
+.dash__notification .dash__row-actions {
+  align-items: center;
 }
 
 /* Tables (admin & ledger) -------------------------------------------------- */
@@ -2367,6 +2388,15 @@ p.mp-prose {
   }
 
   .dash__row-actions {
+    justify-content: flex-start;
+  }
+
+  .dash__notification {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .dash__notification .dash__row-actions {
+    grid-column: 2;
     justify-content: flex-start;
   }
 

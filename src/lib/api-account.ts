@@ -1,6 +1,7 @@
 import { request } from './api';
 import type {
   AccountSummary,
+  AdminUser,
   AuditEntry,
   NotificationItem,
   PaymentLedgerEntry,
@@ -141,4 +142,33 @@ export async function markAdminOrderPaid(id: string, note?: string): Promise<imp
 export async function listAdminAudit(): Promise<AuditEntry[]> {
   const { entries } = await request<{ entries: AuditEntry[] }>('/api/admin/audit');
   return entries;
+}
+
+export async function listAdminUsers(
+  filters: { status?: string; q?: string } = {},
+): Promise<AdminUser[]> {
+  const params = new URLSearchParams();
+  if (filters.status) params.set('status', filters.status);
+  if (filters.q) params.set('q', filters.q);
+  const qs = params.toString();
+  const { users } = await request<{ users: AdminUser[] }>(
+    `/api/admin/users${qs ? `?${qs}` : ''}`,
+  );
+  return users;
+}
+
+export async function suspendAdminUser(id: string): Promise<AdminUser> {
+  const { user } = await request<{ user: AdminUser }>(
+    `/api/admin/users/${encodeURIComponent(id)}/suspend`,
+    { method: 'POST' },
+  );
+  return user;
+}
+
+export async function restoreAdminUser(id: string): Promise<AdminUser> {
+  const { user } = await request<{ user: AdminUser }>(
+    `/api/admin/users/${encodeURIComponent(id)}/restore`,
+    { method: 'POST' },
+  );
+  return user;
 }

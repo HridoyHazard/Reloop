@@ -466,6 +466,19 @@ export interface AuditEntry {
   at: string;
 }
 
+export interface AdminUser {
+  id: string;
+  email: string;
+  displayName: string;
+  role: UserRole;
+  status: AccountStatus;
+  studentStatus: StudentAccountStatus;
+  phone: string | null;
+  createdAt: string;
+  updatedAt: string;
+  lastLoginAt: string | null;
+}
+
 export interface AccountSummary {
   exchanges: number;
   activeListings: number;
