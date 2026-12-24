@@ -161,6 +161,7 @@ export function ListingPage() {
         <div className="container">
           <EmptyState
             icon={ImageOff}
+            headingLevel="h1"
             title="We couldn't find that listing"
             description="It may have been removed, sold privately, or the link may be wrong. Browse the used parts marketplace to find another part."
             action={

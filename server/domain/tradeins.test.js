@@ -526,6 +526,20 @@ describe('payment and completion', () => {
     const notifications = await repositories.notifications.findMany({ userId: STUDENT._id });
     expect(notifications.filter((note) => note.type === 'tradein_paid')).toHaveLength(1);
 
+    const ledger = await repositories.payments.findMany({
+      subjectType: 'tradeIn',
+      subjectId: created.id,
+    });
+    expect(ledger).toHaveLength(1);
+    expect(ledger[0]).toMatchObject({
+      provider: 'recorded',
+      sessionId: 'sess-1',
+      amountPence: paid.pricing.payablePence,
+      currency: 'GBP',
+      status: 'paid',
+      createdAt: NOW_ISO,
+    });
+
     const replayed = await service.markPaid({
       id: created.id,
       provider: 'recorded',

@@ -1,6 +1,6 @@
 import { parseCookies } from './cookies.js';
 import { CSRF_COOKIE, CSRF_HEADER, tokensMatch } from './csrf.js';
-import { SESSION_COOKIE, findValidSession } from './sessions.js';
+import { findValidSession, sessionCookieName } from './sessions.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -33,7 +33,7 @@ export function createAuthMiddleware({ repositories, now = () => new Date(), all
       req.session = null;
 
       const cookies = parseCookies(req.headers.cookie);
-      const token = cookies[SESSION_COOKIE];
+      const token = cookies[sessionCookieName()];
 
       if (token) {
         const session = await findValidSession({ sessions, token, now });

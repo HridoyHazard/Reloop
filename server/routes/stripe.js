@@ -112,6 +112,7 @@ export function createStripeWebhookRouter({
                 id: subjectId,
                 provider: 'stripe',
                 sessionId,
+                eventId: event.id,
               });
               handled = true;
             } catch (error) {

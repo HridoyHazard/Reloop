@@ -6,7 +6,15 @@
  * from the stored listing, never from the request body.
  */
 
-export const MARKETPLACE_POSTAGE_PENCE = 349;
+function postageFromEnv(fallback) {
+  if (typeof process !== 'undefined' && process?.env?.POSTAGE_PENCE) {
+    const parsed = Number(process.env.POSTAGE_PENCE);
+    if (Number.isInteger(parsed) && parsed >= 0) return parsed;
+  }
+  return fallback;
+}
+
+export const MARKETPLACE_POSTAGE_PENCE = postageFromEnv(349);
 export const LISTING_PRICE_MIN_PENCE = 100;
 export const LISTING_PRICE_MAX_PENCE = 200000;
 

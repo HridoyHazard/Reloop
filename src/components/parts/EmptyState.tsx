@@ -7,7 +7,7 @@ interface EmptyStateProps {
   title: string;
   description?: string;
   action?: ReactNode;
-  headingLevel?: 'h2' | 'h3';
+  headingLevel?: 'h1' | 'h2' | 'h3';
 }
 
 export function EmptyState({

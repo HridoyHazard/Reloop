@@ -62,7 +62,7 @@ export function AccountMenu() {
         onClick={() => setOpen((value) => !value)}
       >
         <span className="account-menu__avatar" aria-hidden="true">
-          {user.displayName.slice(0, 1).toUpperCase()}
+          <UserRound size={15} />
         </span>
         <span className="account-menu__name">{user.displayName.split(' ')[0]}</span>
         <ChevronDown size={15} aria-hidden="true" />

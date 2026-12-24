@@ -5,6 +5,16 @@ export const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const SESSION_TOUCH_INTERVAL_MS = 15 * 60 * 1000;
 
 /**
+ * Cookie name for the session, overridable with SESSION_COOKIE_NAME.
+ * Resolved at request time so `.env` loaded at boot is respected.
+ * @param {Record<string, string | undefined>} [env]
+ */
+export function sessionCookieName(env = process.env) {
+  const configured = typeof env?.SESSION_COOKIE_NAME === 'string' ? env.SESSION_COOKIE_NAME.trim() : '';
+  return configured || SESSION_COOKIE;
+}
+
+/**
  * @param {string} token
  * @returns {string} SHA-256 hex digest stored in place of the token
  */

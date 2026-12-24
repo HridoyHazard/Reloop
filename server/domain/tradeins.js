@@ -80,7 +80,7 @@ function studentSummary(user) {
  * }} deps
  */
 export function createTradeInService({ repositories, now = () => new Date() }) {
-  const { tradeIns, parts, images, notifications, auditLog, users } = repositories;
+  const { tradeIns, parts, images, notifications, auditLog, users, payments } = repositories;
 
   async function notify({ userId, type, title, body, link, at }) {
     await notifications.insert({
@@ -491,7 +491,7 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
     return toPublicTradeIn(updated);
   }
 
-  async function markPaid({ id, provider, sessionId, actorId }) {
+  async function markPaid({ id, provider, sessionId, actorId, eventId = null }) {
     const record = await loadRequest(id);
     if (record.payment?.status === 'paid') {
       return toPublicTradeIn(record);
@@ -512,6 +512,20 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
       paidAt: at,
     };
     const updated = await tradeIns.update(record._id, { payment, updatedAt: at });
+
+    if (payments) {
+      await payments.insert({
+        subjectType: 'tradeIn',
+        subjectId: record._id,
+        provider: payment.provider,
+        sessionId: payment.sessionId,
+        eventId,
+        amountPence: record.pricing?.payablePence ?? 0,
+        currency: record.pricing?.currency ?? 'GBP',
+        status: 'paid',
+        createdAt: at,
+      });
+    }
 
     await notify({
       userId: record.userId,

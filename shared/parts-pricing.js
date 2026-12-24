@@ -7,7 +7,15 @@
  */
 
 export const EXCHANGE_SERVICE_FEE_PENCE = 0;
-export const EXCHANGE_POSTAGE_PENCE = 349;
+function postageFromEnv(fallback) {
+  if (typeof process !== 'undefined' && process?.env?.POSTAGE_PENCE) {
+    const parsed = Number(process.env.POSTAGE_PENCE);
+    if (Number.isInteger(parsed) && parsed >= 0) return parsed;
+  }
+  return fallback;
+}
+
+export const EXCHANGE_POSTAGE_PENCE = postageFromEnv(349);
 export const PART_PRICE_MIN_PENCE = 500;
 export const PART_PRICE_MAX_PENCE = 200000;
 

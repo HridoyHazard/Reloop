@@ -10,11 +10,11 @@ import { CSRF_COOKIE, createCsrfToken } from '../auth/csrf.js';
 import { parseCookies, serializeCookie } from '../auth/cookies.js';
 import { hashPassword, verifyPassword } from '../auth/password.js';
 import {
-  SESSION_COOKIE,
   SESSION_TTL_MS,
   createSession,
   revokeSession,
   revokeUserSessions,
+  sessionCookieName,
 } from '../auth/sessions.js';
 
 const SESSION_MAX_AGE_SECONDS = Math.floor(SESSION_TTL_MS / 1000);
@@ -74,13 +74,19 @@ function sessionCookieOptions(secureCookies, httpOnly) {
 }
 
 function setSessionCookie(res, token, secureCookies) {
-  res.append('Set-Cookie', serializeCookie(SESSION_COOKIE, token, sessionCookieOptions(secureCookies, true)));
+  res.append(
+    'Set-Cookie',
+    serializeCookie(sessionCookieName(), token, sessionCookieOptions(secureCookies, true)),
+  );
 }
 
 function clearSessionCookie(res, secureCookies) {
   res.append(
     'Set-Cookie',
-    serializeCookie(SESSION_COOKIE, '', { ...sessionCookieOptions(secureCookies, true), maxAgeSeconds: 0 }),
+    serializeCookie(sessionCookieName(), '', {
+      ...sessionCookieOptions(secureCookies, true),
+      maxAgeSeconds: 0,
+    }),
   );
 }
 
@@ -268,7 +274,7 @@ export function createAuthRouter({
 
   router.post('/logout', async (req, res) => {
     const cookies = parseCookies(req.headers.cookie);
-    await revokeSession({ sessions, token: cookies[SESSION_COOKIE] });
+    await revokeSession({ sessions, token: cookies[sessionCookieName()] });
     clearSessionCookie(res, secureCookies);
     return res.status(204).end();
   });

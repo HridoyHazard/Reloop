@@ -7,10 +7,18 @@ price estimator, the 15% student discount, a four-step booking flow with real
 slot availability, a confirmation reference, booking lookup and two-step
 cancellation, warranty information and an illustrative recycling impact counter.
 
+The site also includes a **Parts Exchange** (trade in an old part against a
+tested ReLoop part and pay only the difference) and a peer-to-peer **Used Parts
+Marketplace** (list old or unused parts with real photos, buy collection or
+tracked postage, and manage everything from account and admin dashboards).
+
 > **Prototype status.** Prices, survey findings, repair volumes and impact
 > figures are illustrative planning estimates, not verified trading data.
-> Bookings are stored in a local JSON file — there are no payments, emails or
-> SMS messages. See [Prototype boundaries](#prototype-boundaries).
+> Repair bookings are still stored in a local JSON file. Marketplace accounts,
+> listings, orders, exchange requests and uploads live in MongoDB or an
+> in-memory store. Payments run in Stripe **test mode**, or in a clearly
+> labelled recorded-payment mode when Stripe is not configured. No real emails
+> or SMS messages are sent. See [Prototype boundaries](#prototype-boundaries).
 
 ## What is included
 
@@ -24,6 +32,19 @@ cancellation, warranty information and an illustrative recycling impact counter.
 | `/book` | Four-step booking flow (repair → handover → details → review) with live server pricing and slot availability |
 | `/booking/:reference` | Confirmation page with reference, next steps, student verification status and a manage link |
 | `/manage` | Look up a booking by reference + email, view it, cancel it with a two-step confirmation |
+| `/exchange` | Exchange landing: how trade-in works, worked example, featured ReLoop parts |
+| `/exchange/parts` | Browse ReLoop exchange stock with category and brand filters |
+| `/exchange/parts/:slug` | Exchange part detail with indicative valuation widget and breakdown preview |
+| `/exchange/new?part=` | Four-step trade-in request (signed in): old part → photos → handover and contact → review |
+| `/market` | Browse used parts with filters, sort, result count, pagination, saved searches and price alerts |
+| `/market/new` | Four-step listing flow (signed in): part details → public photos → condition/price/defects → review |
+| `/market/:id` | Listing detail: gallery with zoom, defects, compatibility, seller card, collection/postage buy panel, report action |
+| `/market/:id/edit` | Edit an owned listing; sold, reserved and removed listings are locked with an explanation |
+| `/login`, `/register` | Self-hosted email + password account entry |
+| `/account` and `/account/{exchanges,listings,purchases,sales,history,payments,notifications}` | Account dashboard shell with live counts, exchange requests, listings, orders, payment ledger and notifications |
+| `/account/exchanges/:id` | Exchange request detail, status timeline, confirmed valuation and recorded/card payment |
+| `/admin` and `/admin/{trade-ins,listings,reports,orders,users}` | Admin console: overview, trade-in queue, listing moderation, reports, orders/payments, account suspension |
+| `/admin/trade-ins/:id` | Trade-in assessment: private photos, old-part details, indicative vs assessed value, approve/reject, mark paid, complete |
 | `*` | Friendly not-found page with routes back to home and booking |
 
 Query prefill for `/book`: `?repair=<repair-id>&student=0|1&method=studio|popup|postal`.
@@ -37,14 +58,21 @@ check"** and told to bring their student ID to handover.
 - **Frontend:** Vite, React 19, TypeScript, React Router, Lucide icons, custom
   CSS with design tokens (no CSS framework), self-hosted Fraunces + Manrope via
   `@fontsource-variable`.
-- **Backend:** Express 5, Zod validation, Helmet (CSP and security headers),
-  `express-rate-limit`, and a small JSON-file store.
+- **Backend:** Express 5, Zod 3 validation, Helmet (CSP and security headers),
+  `express-rate-limit`, MongoDB 7 behind a small store adapter (with an
+  in-memory adapter for tests), `multer` + `image-size` for validated photo
+  uploads, `@node-rs/argon2` for password hashing and `stripe` (test mode).
+  Repair bookings stay in the original JSON-file store.
 - **Shared domain:** `shared/catalog.json` (repairs, methods, discount, impact
-  assumptions), `shared/pricing.js` (integer-pence quotes and student email
-  check) and `shared/validation.js` (Zod schemas). The same code is imported by
-  the React estimator, the API and the tests.
+  assumptions), `shared/pricing.js`, `shared/validation.js`, `shared/parts.json`
+  and `shared/parts-validation.js`, plus pure pricing/valuation modules
+  `shared/valuation.js`, `shared/parts-pricing.js`,
+  `shared/marketplace-pricing.js`, `shared/saved-searches.js` and
+  `shared/repair-replace.js`. The same code is imported by React, the API and
+  the tests.
 - **Testing:** Vitest + Testing Library + Supertest (unit/component/API),
-  Playwright + axe-core (E2E, responsive checks and automated WCAG A/AA scans).
+  Playwright + axe-core (E2E journeys, responsive checks and automated WCAG
+  A/AA scans).
 
 ## Getting started
 
@@ -70,8 +98,20 @@ Open <http://localhost:8787> after `npm start` (or <http://localhost:5173> durin
 |----------|---------|---------|
 | `PORT` | `8787` | Production server (`server/index.js`) |
 | `RELOOP_DATA_FILE` | `server/data/bookings.json` | Path of the JSON booking store |
-| `MONGODB_URI` | unset | MongoDB Atlas connection string for the design-system store |
+| `MONGODB_URI` | unset | MongoDB Atlas connection string used by the app and design-system scripts |
+| `MONGODB_APP_DB` | `reloop` | Database holding accounts, listings, orders, exchange requests and uploads metadata |
 | `MONGODB_DB` | `design-system` | Database used by the design-system seed scripts |
+| `STORAGE` | unset | Set to `memory` for local demos/tests without MongoDB |
+| `SESSION_COOKIE_NAME` | `reloop_session` | Name of the HttpOnly session cookie |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | unset | Seeds or promotes one admin account idempotently at boot |
+| `PUBLIC_BASE_URL` | `http://localhost:8787` | Origin allowlist and Stripe redirect base URL |
+| `SECURE_COOKIES` | `false` | Set `true` behind HTTPS (also inferred from an `https://` base URL) |
+| `TRUST_PROXY` | unset | Set to `1` behind one reverse proxy so rate limits see real IPs |
+| `UPLOAD_DIR` | `server/uploads` | Directory for original uploaded photos (git-ignored, back up separately) |
+| `POSTAGE_PENCE` | `349` | Flat tracked postage in integer pence for orders and postal exchange |
+| `STRIPE_SECRET_KEY` | unset | Enables Stripe test-mode Checkout; empty uses recorded-payment mode |
+| `STRIPE_WEBHOOK_SECRET` | unset | Verifies `POST /api/stripe/webhook` signatures |
+| `MONGODB_TEST_URI` | unset | Runs the MongoDB store contract tests (skipped when unset) |
 | `E2E_PORT` | `8799` | Playwright server and `baseURL` |
 | `E2E_SKIP_BUILD` | unset | Set to `1` to skip the Vite build before E2E when `dist/` is already current |
 
@@ -93,9 +133,55 @@ updates values, removes tokens deleted from the CSS, and leaves the same
 collection structure. The database name defaults to `design-system`; override it
 with `MONGODB_DB`.
 
-Booking data still uses the JSON store described below; MongoDB is currently
-used only for the design-system database. `.env` is git-ignored and must never
-contain committed credentials.
+Booking data still uses the JSON store described below. The marketplace app
+uses its own `reloop` database (`MONGODB_APP_DB`) with UUID string `_id`s across
+collections: `users`, `sessions`, `parts`, `tradeIns`, `listings`, `orders`,
+`images`, `reports`, `notifications`, `savedSearches`, `payments`, `auditLog`
+and `webhookEvents`. `npm run db:init` seeds the separate `design-system`
+database only. `.env` is git-ignored and must never contain committed
+credentials.
+
+### Admin seeding
+
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 12 characters, not on the
+common-password list) before starting the server; the account is created or
+promoted to `admin` idempotently at boot. To create additional admins later:
+
+```bash
+npm run admin:create -- --email admin@example.ac.uk --password "a long unique passphrase"
+```
+
+### Stripe test mode and recorded payments
+
+- Leave `STRIPE_SECRET_KEY` empty (the default for local demos, tests and CI)
+  and checkout returns `payments.mode: "recorded"`. The UI shows an explicit
+  **“Pay on collection — an admin will mark this paid.”** panel, and an admin
+  records the payment from `/admin/orders` or `/admin/trade-ins/:id`. Nothing
+  pretends a card was charged.
+- To use Stripe **test mode**, set `STRIPE_SECRET_KEY=sk_test_…` and
+  `STRIPE_WEBHOOK_SECRET=whsec_…`, then forward webhooks locally:
+
+  ```bash
+  stripe listen --forward-to http://localhost:8787/api/stripe/webhook
+  ```
+
+  Checkout uses server-computed amounts and full-page redirects
+  (`success_url` returns to the purchases/exchange dashboard; cancelling returns
+  to the listing). `POST /api/stripe/webhook` is mounted before `express.json()`
+  with a raw body; signatures are verified and replay is idempotent through
+  `webhookEvents`. Live payments, payouts and Connect onboarding are out of
+  scope.
+
+### Uploads
+
+Uploaded photos are validated in memory by magic bytes (JPEG, PNG or WebP only,
+8 MB per file, 1–6 public photos per listing, 1–8 private trade-in photos),
+written byte-identically under `UPLOAD_DIR/<first-2-of-uuid>/<uuid>.<ext>` and
+served through access-checked routes with `X-Content-Type-Options: nosniff`.
+The bytes are never re-encoded or resized, so EXIF/GPS metadata in seller
+photos is preserved and published with public listing images — a documented
+prototype risk. `server/uploads/` is git-ignored; back it up separately from
+the database.
 
 ## Scripts
 
@@ -110,14 +196,16 @@ contain committed credentials.
 | `npm run lint` | ESLint over app, server, shared, scripts and configs |
 | `npm run db:init` | Seed the MongoDB `design-system` database from tokens.css + MASTER.md |
 | `npm run db:ping` | Verify the MongoDB connection and list collections |
+| `npm run admin:create` | Create or promote an admin account from CLI flags |
 
 ### End-to-end tests
 
 `npm run test:e2e` builds the app, starts `scripts/e2e-server.mjs` on port 8799
-with a fresh `server/data/e2e-bookings.json`, and drives Microsoft Edge via
-Playwright (`channel: 'msedge'`). The suite runs serially because all specs share
-one booking store; running tests in parallel lets one worker fill a slot between
-another worker's availability check and confirmation.
+with a fresh in-memory database, an isolated upload directory
+(`server/uploads/e2e/`), rate limits disabled, recorded payments, and a seeded
+admin (`admin@reloop.test` / `reloop-e2e-admin-password` from the Playwright
+config), then drives Microsoft Edge via Playwright (`channel: 'msedge'`). The
+suite runs serially because specs share the in-memory server.
 
 Coverage includes:
 
@@ -125,36 +213,62 @@ Coverage includes:
   pop-up / postal booking flows, student verification states, availability
   failure and retry, 409 slot-conflict recovery, validation error summaries,
   manage lookup and two-step cancellation, confirmation fallback, 404 route.
+- `src/e2e/exchange.spec.ts` — register → submit a trade-in with a real fixture
+  photo → admin assesses and approves → student starts recorded payment → admin
+  marks paid and completes → history and payment ledger show the completed
+  exchange.
+- `src/e2e/marketplace.spec.ts` — register → publish a listing with a real
+  fixture photo (byte-identical original check) → signed-out browse → admin
+  verifies in moderation → second buyer buys → admin records payment → buyer
+  confirms receipt → both dashboards show the completed order and released
+  payout; plus report → admin removal with reason → public 404 and seller
+  reason in listings/notifications.
 - `src/e2e/responsive.spec.ts` — horizontal-overflow and main-landmark checks at
-  375, 768, 1024 and 1440 px across every page, mobile menu behaviour, skip link,
-  active navigation state and home CTA routing.
-- `src/e2e/accessibility.spec.ts` — axe-core WCAG A/AA scans on all pages and key
-  booking states, visible keyboard focus, reduced-motion check.
+  375, 768, 1024 and 1440 px across public pages, signed-in account/listing/
+  exchange pages and admin pages, mobile menu behaviour, skip link, active
+  navigation state and home CTA routing.
+- `src/e2e/accessibility.spec.ts` — axe-core WCAG A/AA scans on public pages,
+  booking states, account pages, listing/exchange forms and detail pages, and
+  every admin page, plus visible keyboard focus and reduced-motion checks.
 - `src/e2e/api.spec.ts` — health, JSON 404 for unknown `/api` routes,
   availability contract, server-side pricing (client totals ignored), 422 field
   details, generic 404 lookup, security headers.
+- `src/e2e/screenshots.spec.ts` — opt-in documentation screenshot capture
+  (`CAPTURE_SCREENSHOTS=1`) that refreshes images under `docs/screenshots/`.
 
 ## Architecture
 
 ```
-shared/                  Catalog, pricing, validation (used by web + server + tests)
+shared/                  Catalog, parts, pricing, valuation, validation, saved-search and repair-replace rules
 server/
-  index.js               Entry: PORT, RELOOP_DATA_FILE, serves dist/
-  app.js                 Express app: Helmet CSP, JSON limit, rate limit, routes, SPA fallback
+  index.js               Entry: PORT, MongoDB app DB, admin seed, parts seed, serves dist/
+  app.js                 Express app: Helmet CSP, raw Stripe webhook, JSON limit, routes, SPA fallback
   availability.js        London-time day/slot generation, capacity and slot checks
   store.js               JSON-file booking store (loaded at start, written on change)
-  mongo.js               Lazy MongoDB Atlas client, database lookup and ping helper
+  mongo.js               Lazy MongoDB Atlas client, database accessors and ping helper
+  db/                    Store adapter (memory + Mongo), repositories, indexes, contract tests
+  auth/                  Argon2id hashing, opaque sessions, CSRF, auth middleware, admin seeding
+  domain/                Trade-ins, listings, orders, images, saved searches, notifications, account, admin users
+  routes/                Auth, images, exchange, orders, stripe webhook, market, saved searches, account, admin
+  payments/              Stripe test-mode Checkout + recorded-payment fallback
+  images/                Magic-byte sniffing, dimension reads, sharded byte-identical storage
+  uploads/               Runtime originals (git-ignored; e2e/ is the isolated test dir)
   data/                  bookings.json (runtime, git-ignored) and e2e-bookings.json
-scripts/                 e2e-server.mjs, mongo-init.mjs, mongo-ping.mjs
+scripts/                 e2e-server.mjs, create-admin.mjs, mongo-init.mjs, mongo-ping.mjs
 src/
-  pages/                 Home, Services, HowItWorks, Impact, Help, Book, Confirmation, Manage, NotFound
-  components/            Layout, header/footer, cards, estimator, method cards, impact tracker, form fields, error summary
-  lib/                   API client, formatting, session helpers, hooks
-  data/                  Front-end catalog/FAQ views
-  styles/                tokens.css, base.css, components.css, pages.css, booking.css
-  e2e/                   Playwright specs
-design-system/           Brand-adapted design system notes
+  pages/
+    exchange/            Exchange landing, parts browser, part detail, trade-in form, request detail
+    market/              Marketplace browse, listing detail, create/edit listing flow, saved searches
+    account/             Account shell, overview, exchanges, listings, purchases, sales, history, payments, notifications
+    admin/               Admin shell, overview, trade-in queue/assessment, listings, reports, orders, users
+    ...                  Existing Home, Services, HowItWorks, Impact, Help, Book, Confirmation, Manage, NotFound, Auth
+  components/            Layout, header/footer, account menu, cards, fields, error summary, parts/* marketplace components
+  lib/                   API clients, auth context, formatting, URL/form helpers, dashboard/resource hooks
+  styles/                tokens.css, base.css, components.css, pages.css, booking.css, marketplace.css
+  e2e/                   Playwright journeys, accessibility/responsive checks and helpers
+design-system/           Brand-adapted design system notes (MASTER.md + gallery/marketplace rules)
 docs/CREDITS.md          Stock-photo source, licence and attribution records
+docs/screenshots/        Refreshed documentation screenshots (booking + exchange/marketplace/dashboards)
 docs/superpowers/        Approved design spec and implementation plan
 ```
 
@@ -174,7 +288,104 @@ All responses use a `{ data }` envelope on success and `{ error: { code, message
 Any other `/api/*` path returns a JSON `404`. Non-API GET requests fall back to
 the SPA. Client-submitted totals (`totalPence`, `quote`) are ignored. Requests
 to `/api/bookings*` are rate limited to 200 per 15 minutes per IP, and JSON
-bodies are capped at 32 kB.
+bodies are capped at 32 kB (uploads are multipart with an 8 MB file cap).
+
+#### Accounts and auth
+
+Self-hosted email + password with Argon2id hashing (`@node-rs/argon2`, scrypt
+fallback), opaque 7-day session tokens stored as SHA-256 hashes in an
+`HttpOnly`, `SameSite=Lax` cookie, and double-submit CSRF protection
+(`reloop_csrf` cookie echoed in `X-CSRF-Token`) plus an `Origin` allowlist.
+`.ac.uk` emails are verified instantly; other student emails show
+**“pending ID check”**. Login failures are generic.
+
+| Method & path | Behaviour |
+|---|---|
+| `POST /api/auth/register` | Creates a student account and session; `409 email_taken`, `422` validation, rate limited |
+| `POST /api/auth/login` | Authenticates and sets session; generic `401 invalid_credentials`; suspended accounts refused |
+| `POST /api/auth/logout` | Revokes the current session and clears the cookie |
+| `GET /api/auth/me` | Returns the signed-in user or `401` |
+| `POST /api/auth/password` | Changes password after verifying the current one |
+
+#### Parts Exchange
+
+| Method & path | Behaviour |
+|---|---|
+| `GET /api/exchange/parts`, `GET /api/exchange/parts/:slug` | Public ReLoop exchange stock |
+| `POST /api/exchange/estimates` | Indicative valuation preview (server recomputes on submission) |
+| `POST /api/exchange/requests` | Creates a trade-in with 1–8 private photos (`201`) |
+| `GET /api/exchange/requests`, `GET /api/exchange/requests/:id` | Owner's requests; cross-user reads return `404` |
+| `POST /api/exchange/requests/:id/cancel` | Withdraws a pending request |
+| `POST /api/exchange/requests/:id/checkout` | Returns recorded mode or a Stripe Checkout URL for an approved balance |
+
+#### Used-parts marketplace and orders
+
+| Method & path | Behaviour |
+|---|---|
+| `GET /api/market/listings` | Public browse: `category`, `brand`, `model`, `condition`, `minPrice`, `maxPrice`, `q`, `sort`, `page`; returns `meta` |
+| `GET /api/market/filters` | Facets: categories, conditions, brands, models, price range |
+| `GET /api/market/listings/:id` | Public detail for active/reserved/sold; removed/draft return `404`; increments views |
+| `GET /api/market/listings/mine` | Seller's own listings including sold/reserved/removed |
+| `POST /api/market/listings` | Publishes an owned listing with 1–6 owned public photos (`201`) |
+| `PATCH /api/market/listings/:id`, `DELETE /api/market/listings/:id` | Owner edit/remove; sold/reserved/removed locked (`409`), cross-user `404` |
+| `POST /api/market/listings/:id/report` | Signed-in non-owner report (`201`) |
+| `POST /api/orders` | Reserves an active listing and recomputes total server-side (`201`); returns recorded mode or Stripe URL; `409 own_listing` / `invalid_transition` |
+| `GET /api/orders?role=buyer\|seller`, `GET /api/orders/:id` | User-scoped orders (cross-user `404`) |
+| `POST /api/orders/:id/received` | Buyer confirms receipt → `completed`, releases payout, writes ledger entry |
+| `POST /api/orders/:id/cancel` | Buyer cancels an unpaid order and releases the listing |
+| `POST /api/stripe/webhook` | Raw-body Stripe webhook; signature checked, event id deduped, updates order/trade-in |
+
+#### Images
+
+| Method & path | Behaviour |
+|---|---|
+| `POST /api/images` | Authenticated multipart upload (`purpose=listing\|tradein`); magic-byte validation; `201` |
+| `GET /api/images/:id` | Serves original bytes with `nosniff`; public listing photos or private trade-in photos (owner/admin only, else `404`) |
+| `DELETE /api/images/:id` | Owner delete while unreferenced |
+
+#### Account, saved searches and notifications
+
+| Method & path | Behaviour |
+|---|---|
+| `GET /api/account/summary` | Counts for dashboard tabs (`exchanges`, `activeListings`, `purchases`, `sales`, `history`, `payments`, `unreadNotifications`) |
+| `GET /api/account/payments` | User-scoped payment/payout ledger entries |
+| `GET/POST /api/saved-searches`, `DELETE /api/saved-searches/:id` | Saved searches and price alerts (up to 20 per user) |
+| `GET /api/notifications`, `POST /api/notifications/:id/read`, `POST /api/notifications/read-all` | User-scoped in-app notifications and read state |
+
+#### Admin
+
+All admin routes require `role === 'admin'` and write audit entries for
+changes. Counts are enforced by shared state machines in `server/domain/`.
+
+| Method & path | Behaviour |
+|---|---|
+| `GET /api/admin/trade-ins`, `GET /api/admin/trade-ins/:id` | Assessment queue and detail (opening a pending request moves it to `under_review`) |
+| `POST /api/admin/trade-ins/:id/assess\|reject\|complete\|mark-paid` | Approve with pence value and recomputed pricing, reject with reason, mark recorded payment, complete handover |
+| `GET /api/admin/listings`, `POST /api/admin/listings/:id/remove\|restore` | Moderation with seller-visible reason and notifications |
+| `GET /api/admin/reports`, `POST /api/admin/reports/:id/resolve` | Resolve/dismiss reports, optionally removing the listing |
+| `GET /api/admin/orders`, `POST /api/admin/orders/:id/mark-paid` | Monitor payment/payout state and record a payment |
+| `GET /api/admin/audit` | Recent admin audit entries |
+| `GET /api/admin/users`, `POST /api/admin/users/:id/suspend\|restore` | List accounts; suspend (invalidates sessions) or restore students; admin accounts protected |
+
+Rate limits cover auth (login/register/password), uploads (60/hour/user),
+orders/checkout, saved searches, notifications, account and admin APIs; adjust
+`TRUST_PROXY` behind a reverse proxy.
+
+#### Data model and transitions
+
+- **Trade-in statuses:** `pending → under_review → approved → completed`, or
+  `under_review → rejected`; payment is a sub-state of approved
+  (`unpaid → pending → paid`). Approval recomputes the pricing snapshot from
+  the stored part price and never trusts client totals.
+- **Order statuses:** `pending_payment → paid → received → completed`, with
+  `pending_payment → cancelled`; payout moves `held → released` on receipt
+  confirmation and is written to the `payments` ledger.
+- **Listing statuses:** created `active`, then `reserved → sold`, or `removed`
+  by owner/admin; `restore` re-publishes a removed listing and alerts matching
+  saved searches.
+- **Verification:** server recomputes all prices, fees and totals from stored
+  records; every collection uses UUID string `_id`s; indexes are created
+  idempotently at boot (`ensureIndexes`).
 
 ### Pricing and availability rules
 
@@ -213,16 +424,42 @@ This is a coursework prototype, not a live trading system:
   findings), the 15% discount economics, planned repair volumes, and e-waste /
   CO₂e impact figures are planning estimates. They are labelled as estimates in
   the UI and on the impact page and must not be presented as verified facts.
-- **No payments:** the site confirms a booking request and saves the slot; it
-  does not take payment. The quote is confirmed before work starts.
-- **No real notifications:** confirmation and reminders are not emailed or
-  texted. The confirmation page shows the reference and the studio email is
-  `hello@relooptech.co.uk`. The exact studio address is shared after booking.
-- **Single-process JSON storage:** suitable for a prototype and local demo. For
-  production, replace `server/store.js` with a database, add authentication for
-  staff, integrate email/SMS and a payment provider, and deploy behind HTTPS.
-- **MongoDB scope:** MongoDB currently stores only the design-system database
-  (`tokens`, `documents`, `meta`). Booking data has not been migrated.
+- **Payments:** repair bookings do not take payment; the quote is confirmed
+  before work starts. Marketplace and exchange payments use Stripe **test mode**
+  only (no real money moves), or the explicit recorded-payment mode where an
+  admin marks an order/trade-in paid after taking payment in person. Live
+  payments, real payouts, Connect onboarding, KYC and disputes are out of scope.
+- **No real emails or SMS:** confirmation and reminders are not emailed or
+  texted. The booking confirmation page shows the reference; marketplace and
+  exchange updates are **in-app notifications** only (saved-search price alerts
+  appear in the marketplace panel and notifications tab). The studio email is
+  `hello@relooptech.co.uk`; the exact studio address is shared after booking.
+- **Storage split:** repair bookings remain in the single-process JSON store
+  (`server/store.js`). Accounts, parts, trade-ins, listings, orders, reports,
+  notifications, saved searches, payments, audit entries and image metadata use
+  the Mongo-backed `reloop` database (or the in-memory adapter for tests and
+  E2E). Uploaded originals live on local disk (`UPLOAD_DIR`), which is
+  single-server and must be backed up separately; a multi-instance deployment
+  would need shared storage or S3.
+- **EXIF/GPS metadata is preserved:** originals are stored byte-for-byte as
+  uploaded, including embedded location data in public listing photos. A future
+  opt-in to publish a stripped copy is recommended before any real launch.
+- **Auth prototype limits:** email verification and self-service password reset
+  are absent; recovery is admin-assisted. Admin console account management is
+  intentionally minimal (view accounts, suspend/restore students; admin
+  accounts are protected).
+- **Illustrative exchange and marketplace prices:** ReLoop exchange stock
+  prices and trade-in valuation rules are planning figures, labelled as
+  indicative in the UI. Final trade-in value is confirmed by an admin after
+  photo review and can be £0 (still requiring assessment before any payable
+  figure appears).
+- **Saved searches and repair-or-replace helper:** saved-search matching runs
+  on listing publish/restore and sends in-app notifications only; the
+  repair-or-replace advice is a deterministic planning aid based on repair
+  threshold/age/condition rules, not a guaranteed offer.
+- **MongoDB design-system database:** `npm run db:init`/`db:ping` still manage
+  the separate `design-system` database (`tokens`, `documents`, `meta`); that is
+  independent from the app's `reloop` database.
 - **Confirmation page session model:** the confirmation page only displays a
   booking created in the same browser session; otherwise it directs the visitor
   to `/manage` to look it up with reference + email.
@@ -244,9 +481,18 @@ This is a coursework prototype, not a live trading system:
   date chips and repair cards do not rely on colour alone.
 - `prefers-reduced-motion: reduce` disables marquee animation and long
   transitions.
-- Automated axe-core scans cover all primary pages and the booking details step
-  with an active error summary; responsive checks cover 375, 768, 1024 and
-  1440 px.
+- Marketplace, exchange and dashboard pages reuse `ErrorSummary` + `Field`
+  linked errors, visible focus rings, 44px touch targets, text-plus-icon status
+  badges (condition is never colour alone), skip links and reduced-motion
+  handling. The photo gallery uses real buttons with `aria-pressed`, arrow-key
+  navigation and a `<dialog>` zoom view that traps and restores focus; broken
+  or missing photos render “No real product photo available.”
+- Automated axe-core scans cover all primary pages, booking states, exchange
+  and marketplace public pages, signed-in forms/account pages and every admin
+  page; responsive checks cover 375, 768, 1024 and 1440 px with no horizontal
+  overflow. New UI keeps the cream/paper/forest/lime palette and Fraunces +
+  Manrope typography; marketplace component rules live in
+  `design-system/reloop-tech/MASTER.md`.
 
 ## Design system
 

@@ -5,6 +5,9 @@ import { defineConfig, devices } from '@playwright/test';
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.E2E_PORT) || 8799;
 const dataFile = path.join(rootDir, 'server', 'data', 'e2e-bookings.json');
+const uploadDir = path.join(rootDir, 'server', 'uploads', 'e2e');
+export const E2E_ADMIN_EMAIL = 'admin@reloop.test';
+export const E2E_ADMIN_PASSWORD = 'reloop-e2e-admin-password';
 
 export default defineConfig({
   testDir: './src/e2e',
@@ -43,6 +46,13 @@ export default defineConfig({
     env: {
       PORT: String(port),
       RELOOP_DATA_FILE: dataFile,
+      UPLOAD_DIR: uploadDir,
+      PUBLIC_BASE_URL: `http://127.0.0.1:${port}`,
+      SECURE_COOKIES: 'false',
+      ADMIN_EMAIL: E2E_ADMIN_EMAIL,
+      ADMIN_PASSWORD: E2E_ADMIN_PASSWORD,
+      STRIPE_SECRET_KEY: '',
+      STRIPE_WEBHOOK_SECRET: '',
     },
   },
 });

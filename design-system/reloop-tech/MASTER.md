@@ -177,6 +177,71 @@ eyebrows, gentle underline/arrow nudges, honouring reduced motion.
   hero caption. Full provenance lives in `docs/CREDITS.md`.
 - Do not introduce generic AI-generated or unlicensed stock imagery elsewhere.
 
+### Marketplace, gallery and exchange components
+
+The Parts Exchange and Used Parts Marketplace extend the same editorial
+repair-ticket system in `src/styles/marketplace.css`; they do not introduce a
+new palette or typography.
+
+- **Authentic photos only:** listing photos are the seller's real uploaded
+  originals (1–6 public); trade-in photos are private (1–8, owner/admin only).
+  Never substitute stock, placeholder or AI imagery for a real part photo.
+  Missing or broken images show the drawn placeholder
+  **“No real product photo available.”** Listing cards show the real photo at a
+  4:3 ratio, condition text badge, price, brand/model and seller name.
+- **Upload UI states publicly:** the listing photo step includes an explicit
+  statement that listing photos are public; the trade-in step states photos stay
+  private. Uploads accept JPEG/PNG/WebP only via magic-byte validation, 8 MB
+  max, with previews and removable thumbnails.
+- **Gallery (`PhotoGallery`):** main image plus real button thumbnails with
+  `aria-pressed`, arrow-key navigation, a polite photo counter (`Photo X of Y`),
+  and a zoom view in a modal dialog (`.photo-zoom`) with focus trap, Escape to
+  close and focus restored to the opening control. Works with one image, a
+  broken image and extreme aspect ratios.
+- **Listing cards (`.mp-card`):** paper surface, 1.5px line border, 4:3 media
+  box, condition badge in text (never colour alone), dashed/ticket price
+  styling, hover lift via shadow only. Grid is responsive with no horizontal
+  overflow at 375 px.
+- **Filter bar (`FilterBar`):** collapsible disclosure on small screens,
+  removable active-filter chips, clear-all, search/price forms with pound
+  inputs converted to integer pence; result count announced via
+  `aria-live="polite"`. Active filters and pagination stay in the URL.
+- **Itemised tickets (`ExchangeSummary`):** dashed-stub rows for part price,
+  trade-in credit (`−`), fee, postage and payable total; payable total in large
+  Fraunces; values come from server/authoritative props and are never
+  recomputed by the component.
+- **Buttons and lime:** one primary lime action per view (for example Buy,
+  Publish listing, Continue). Secondary actions are outline/ghost buttons.
+- **Status badges (`.mp-badge`):** text + optional icon, never colour alone;
+  tones map to the existing success/warning/danger/info/lime/dark tokens.
+- **Forms:** every marketplace/exchange/admin form reuses `ErrorSummary`
+  (focusable group linking to `#field-*` targets) and `Field` components with
+  visible labels, hints, inline errors and `aria-describedby`. Multi-step flows
+  show labelled step progress with `aria-current="step"`, move focus to the new
+  step heading on advance and keep text labels (not dots alone).
+- **Recorded payment state:** when card payments are unavailable, checkout is
+  replaced by an explicit warning panel headed **“Pay on collection — an admin
+  will mark this paid.”** with the reference and a dashboard link; never pretend
+  a card was charged.
+- **Dashboards and admin (`.dash*`):** cream page background, paper panels,
+  sticky-free shell with horizontal-scroll tab navigation on mobile (tabs are
+  real links with `aria-current="page"`), stat cards with large Fraunces values,
+  status/text-plus-icon badges, confirm dialogs before destructive actions
+  (remove listing, cancel order, suspend account, reject trade-in).
+- **Tables:** wrap every table in `.mp-table-wrap` (`overflow-x: auto`,
+  `min-width: 0`) so wide admin/ledger tables scroll inside their panel instead
+  of overflowing the page at 375 px; captions are provided for screen readers.
+- **Empty, loading and error states:** skeletons for card lists, `aria-busy`
+  loading text, page-specific empty copy with a next action (clear filters,
+  browse used parts/exchange parts, list a part) and retry buttons on failure
+  that preserve entered form data. Success notices include a reference and a
+  link back to the relevant dashboard tab.
+- **Plain text copy:** descriptions, defects and rejection reasons render with
+  `white-space: pre-wrap` (`.mp-prose`) and no `dangerouslySetInnerHTML`.
+- **Accessibility checks:** every new page is scanned by axe-core with no
+  serious/critical violations, and overflow-checked at 375, 768, 1024 and
+  1440 px (see `src/e2e/accessibility.spec.ts` and `responsive.spec.ts`).
+
 ### Page Pattern
 
 **Pattern Name:** Transparent pricing → low-friction booking → reassurance
@@ -205,7 +270,11 @@ eyebrows, gentle underline/arrow nudges, honouring reduced motion.
 - ❌ Invisible focus states or removed outlines
 - ❌ Animations that ignore `prefers-reduced-motion`
 - ❌ Generic AI-stock imagery, gradients or purple SaaS styling
+- ❌ Stock, AI-generated or placeholder photos presented as a seller's actual part
+- ❌ Silently modifying or re-encoding original uploaded photos
+- ❌ Presenting illustrative trade-in/listing prices as guaranteed offers
 - ❌ Content hidden behind fixed navbars; horizontal scrolling on mobile
+- ❌ Wide tables or long titles breaking the 375 px viewport (use scroll wrappers and `overflow-wrap: anywhere`)
 
 ---
 
@@ -224,5 +293,6 @@ Before delivering UI code, verify:
 - [x] Illustrative figures are clearly labelled as planning estimates
 - [x] No content hidden behind the sticky header
 
-_Last verified against the implementation on 2026-12-19 via the Vitest and
-Playwright/axe suites described in `README.md`._
+_Last verified against the implementation on 2026-12-24 via the Vitest and
+Playwright/axe suites described in `README.md` (including the exchange,
+marketplace, account and admin surfaces)._

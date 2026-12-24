@@ -1,4 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import {
+  ADMIN_EMAIL,
+  ADMIN_PASSWORD,
+  createListingViaApi,
+  createTradeInViaApi,
+  loginViaApi,
+  registerViaApi,
+} from './helpers';
 
 const VIEWPORTS = [
   { name: 'mobile', width: 375, height: 667 },
@@ -7,7 +15,7 @@ const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
 ];
 
-const ROUTES = [
+const PUBLIC_ROUTES = [
   '/',
   '/services',
   '/how-it-works',
@@ -17,52 +25,114 @@ const ROUTES = [
   '/manage',
   '/booking/RL-MISSING1',
   '/does-not-exist',
+  '/exchange',
+  '/exchange/parts',
+  '/exchange/parts/iphone-13-oled-display',
+  '/market',
+  '/market/missing-listing',
+  '/login',
+  '/register',
 ];
+
+async function assertRouteLayout(page: Page, route: string, width: number) {
+  await page.goto(route);
+  await page.waitForLoadState('networkidle');
+
+  const metrics = await page.evaluate(() => {
+    const root = document.documentElement;
+    const offenders = Array.from(document.querySelectorAll<HTMLElement>('body *'))
+      .filter((element) => {
+        const style = getComputedStyle(element);
+        if (style.position === 'fixed' || style.visibility === 'hidden' || style.display === 'none') {
+          return false;
+        }
+        // Ignore anything inside a clipping ancestor (decorative loops, tickers).
+        let ancestor = element.parentElement;
+        while (ancestor && ancestor !== document.body) {
+          const ancestorStyle = getComputedStyle(ancestor);
+          if (/(hidden|clip|auto|scroll)/.test(ancestorStyle.overflowX)) return false;
+          ancestor = ancestor.parentElement;
+        }
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.right > window.innerWidth + 1;
+      })
+      .slice(0, 5)
+      .map((element) => `${element.tagName.toLowerCase()}.${String(element.className).split(' ')[0]}`);
+
+    return {
+      scrollWidth: Math.max(root.scrollWidth, document.body.scrollWidth),
+      innerWidth: window.innerWidth,
+      offenders,
+    };
+  });
+
+  expect(
+    metrics.scrollWidth,
+    `${route} overflows at ${width}px (offenders: ${metrics.offenders.join(', ') || 'none'})`,
+  ).toBeLessThanOrEqual(metrics.innerWidth + 1);
+
+  const main = await page.locator('main').boundingBox();
+  expect(main, `${route} should render a main landmark`).not.toBeNull();
+  expect(main!.width).toBeGreaterThan(width * 0.9);
+}
 
 for (const viewport of VIEWPORTS) {
   test(`no horizontal overflow or clipped main content at ${viewport.width}px`, async ({ page }) => {
+    test.setTimeout(120_000);
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
-    for (const route of ROUTES) {
-      await page.goto(route);
-      await page.waitForLoadState('networkidle');
+    for (const route of PUBLIC_ROUTES) {
+      await assertRouteLayout(page, route, viewport.width);
+    }
+  });
 
-      const metrics = await page.evaluate(() => {
-        const root = document.documentElement;
-        const offenders = Array.from(document.querySelectorAll<HTMLElement>('body *'))
-          .filter((element) => {
-            const style = getComputedStyle(element);
-            if (style.position === 'fixed' || style.visibility === 'hidden' || style.display === 'none') {
-              return false;
-            }
-            // Ignore anything inside a clipping ancestor (decorative loops, tickers).
-            let ancestor = element.parentElement;
-            while (ancestor && ancestor !== document.body) {
-              const ancestorStyle = getComputedStyle(ancestor);
-              if (/(hidden|clip|auto|scroll)/.test(ancestorStyle.overflowX)) return false;
-              ancestor = ancestor.parentElement;
-            }
-            const rect = element.getBoundingClientRect();
-            return rect.width > 0 && rect.right > window.innerWidth + 1;
-          })
-          .slice(0, 5)
-          .map((element) => `${element.tagName.toLowerCase()}.${String(element.className).split(' ')[0]}`);
+  test(`no horizontal overflow on signed-in pages at ${viewport.width}px`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
-        return {
-          scrollWidth: Math.max(root.scrollWidth, document.body.scrollWidth),
-          innerWidth: window.innerWidth,
-          offenders,
-        };
-      });
+    const account = await registerViaApi(page.context(), { displayName: 'Responsive Owner' });
+    const listing = await createListingViaApi(page.context());
+    const tradeIn = await createTradeInViaApi(page.context(), account);
+    const routes = [
+      '/account',
+      '/account/exchanges',
+      `/account/exchanges/${tradeIn.id}`,
+      '/account/listings',
+      '/account/purchases',
+      '/account/sales',
+      '/account/history',
+      '/account/payments',
+      '/account/notifications',
+      '/market/new',
+      `/market/${listing.id}`,
+      `/market/${listing.id}/edit`,
+      '/exchange/new?part=iphone-13-oled-display',
+    ];
+    for (const route of routes) {
+      await assertRouteLayout(page, route, viewport.width);
+    }
+  });
 
-      expect(
-        metrics.scrollWidth,
-        `${route} overflows at ${viewport.width}px (offenders: ${metrics.offenders.join(', ') || 'none'})`,
-      ).toBeLessThanOrEqual(metrics.innerWidth + 1);
+  test(`no horizontal overflow on admin pages at ${viewport.width}px`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
-      const main = await page.locator('main').boundingBox();
-      expect(main, `${route} should render a main landmark`).not.toBeNull();
-      expect(main!.width).toBeGreaterThan(viewport.width * 0.9);
+    await loginViaApi(page.context(), ADMIN_EMAIL, ADMIN_PASSWORD);
+    const tradeIn = await createTradeInViaApi(page.context(), {
+      displayName: 'ReLoop Admin',
+      email: ADMIN_EMAIL,
+    });
+    const routes = [
+      '/admin',
+      '/admin/trade-ins',
+      `/admin/trade-ins/${tradeIn.id}`,
+      '/admin/listings',
+      '/admin/reports',
+      '/admin/orders',
+      '/admin/users',
+    ];
+    for (const route of routes) {
+      await assertRouteLayout(page, route, viewport.width);
     }
   });
 }
