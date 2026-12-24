@@ -1,16 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import {
   hasBrowseFilters,
+  isListingLocked,
+  listingFieldId,
+  listingLockedMessage,
   listingQueryFromParams,
+  listingStatusLabel,
+  listingStepForField,
   loginNextForMarket,
+  parseListingPriceInput,
   parseMarketSort,
   parsePageParam,
   parsePenceParam,
   parsePriceInputs,
   penceToPoundsInput,
   priceFilterLabel,
+  reportReasonLabel,
   savedSearchFiltersFromQuery,
   savedSearchHref,
+  toListingFieldErrors,
 } from './market';
 
 describe('market URL helpers', () => {
@@ -158,5 +166,59 @@ describe('market URL helpers', () => {
     expect(loginNextForMarket('/market', new URLSearchParams('category=phone&page=2'))).toBe(
       '/market?category=phone&page=2',
     );
+  });
+});
+
+describe('listing form helpers', () => {
+  it('parses and bounds seller prices in integer pence', () => {
+    expect(parseListingPriceInput('')).toEqual({ ok: false, message: 'Enter your price' });
+    expect(parseListingPriceInput('abc')).toEqual({
+      ok: false,
+      message: 'Enter your price like 85 or 129.99',
+    });
+    expect(parseListingPriceInput('0.99')).toEqual({
+      ok: false,
+      message: 'Price must be at least £1',
+    });
+    expect(parseListingPriceInput('2,000.01')).toEqual({
+      ok: false,
+      message: 'Price must be £2,000 or less',
+    });
+    expect(parseListingPriceInput('1')).toEqual({ ok: true, pence: 100 });
+    expect(parseListingPriceInput('1,299.50')).toEqual({ ok: true, pence: 129950 });
+  });
+
+  it('maps validation paths to field ids and steps', () => {
+    expect(listingFieldId('pricePence')).toBe('field-price');
+    expect(listingFieldId('imageIds')).toBe('field-imageIds');
+    expect(listingFieldId('unknown')).toBe('field-unknown');
+    expect(listingStepForField('title')).toBe(0);
+    expect(listingStepForField('category')).toBe(0);
+    expect(listingStepForField('imageIds')).toBe(1);
+    expect(listingStepForField('condition')).toBe(2);
+    expect(listingStepForField('pricePence')).toBe(2);
+    expect(listingStepForField('form')).toBe(3);
+    expect(
+      toListingFieldErrors([{ path: ['pricePence'], message: 'Too low' }]),
+    ).toEqual([{ field: 'pricePence', message: 'Too low', targetId: 'field-price' }]);
+    expect(toListingFieldErrors([{ field: 'brand', message: 'Enter the brand' }])).toEqual([
+      { field: 'brand', message: 'Enter the brand', targetId: 'field-brand' },
+    ]);
+  });
+
+  it('describes listing statuses, locked reasons and report reasons', () => {
+    expect(listingStatusLabel('active')).toBe('Active');
+    expect(listingStatusLabel('removed')).toBe('Removed');
+    expect(isListingLocked('active')).toBe(false);
+    expect(isListingLocked('sold')).toBe(true);
+    expect(isListingLocked('reserved')).toBe(true);
+    expect(isListingLocked('removed')).toBe(true);
+    expect(listingLockedMessage('sold', 'edited')).toBe("Sold listings can't be edited.");
+    expect(listingLockedMessage('reserved', 'removed')).toBe(
+      "This listing is reserved while a buyer pays, so it can't be removed.",
+    );
+    expect(listingLockedMessage('removed', 'edited')).toBe("Removed listings can't be edited.");
+    expect(reportReasonLabel('misleading')).toBe('Misleading description or photos');
+    expect(reportReasonLabel('unknown')).toBe('unknown');
   });
 });

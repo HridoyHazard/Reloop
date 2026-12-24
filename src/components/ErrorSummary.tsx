@@ -5,9 +5,14 @@ import type { FieldError } from '../types';
 interface ErrorSummaryProps {
   errors: FieldError[];
   title?: string;
+  headingId?: string;
 }
 
-export function ErrorSummary({ errors, title = 'There is a problem' }: ErrorSummaryProps) {
+export function ErrorSummary({
+  errors,
+  title = 'There is a problem',
+  headingId = 'error-summary-title',
+}: ErrorSummaryProps) {
   const summaryRef = useRef<HTMLDivElement>(null);
   const errorKey = errors.map((error) => `${error.field}:${error.message}`).join('|');
 
@@ -37,12 +42,12 @@ export function ErrorSummary({ errors, title = 'There is a problem' }: ErrorSumm
       ref={summaryRef}
       className="error-summary"
       role="group"
-      aria-labelledby="error-summary-title"
+      aria-labelledby={headingId}
       tabIndex={-1}
     >
       <div className="error-summary__head">
         <CircleAlert size={22} aria-hidden="true" />
-        <h2 id="error-summary-title">
+        <h2 id={headingId}>
           {title}
           <span className="error-summary__count">
             {errors.length} {errors.length === 1 ? 'thing needs' : 'things need'} checking

@@ -5,10 +5,13 @@
  */
 import { formatMoney, poundsToPence } from './money';
 import type {
+  FieldError,
   ListingQuery,
+  ListingStatus,
   MarketSort,
   PartCategory,
   PartCondition,
+  ReportReason,
   SavedSearchFilters,
 } from '../types';
 
@@ -179,4 +182,129 @@ export function priceFilterLabel(minPrice?: number, maxPrice?: number): string |
 export function loginNextForMarket(pathname: string, params: URLSearchParams): string {
   const qs = params.toString();
   return qs ? `${pathname}?${qs}` : pathname;
+}
+
+/* ==========================================================================
+   Listing form, status and moderation helpers
+   ========================================================================== */
+
+export const LISTING_PRICE_MIN_PENCE = 100;
+
+export const LISTING_STATUS_LABELS: Record<ListingStatus, string> = {
+  draft: 'Draft',
+  active: 'Active',
+  reserved: 'Reserved',
+  sold: 'Sold',
+  removed: 'Removed',
+};
+
+const LISTING_STATUS_TONES: Record<ListingStatus, string> = {
+  draft: 'mp-badge--neutral',
+  active: 'mp-badge--success',
+  reserved: 'mp-badge--warning',
+  sold: 'mp-badge--info',
+  removed: 'mp-badge--danger',
+};
+
+export function listingStatusLabel(status: ListingStatus | string): string {
+  return LISTING_STATUS_LABELS[status as ListingStatus] ?? status;
+}
+
+export function listingStatusTone(status: ListingStatus | string): string {
+  return LISTING_STATUS_TONES[status as ListingStatus] ?? 'mp-badge--neutral';
+}
+
+/** Statuses the server treats as immutable (no further edits or seller removal). */
+export function isListingLocked(status: ListingStatus | string): boolean {
+  return status === 'sold' || status === 'reserved' || status === 'removed';
+}
+
+/** Mirrors the server's explanation for why a listing can't be changed. */
+export function listingLockedMessage(status: ListingStatus | string, action: 'edited' | 'removed'): string {
+  if (status === 'sold') return `Sold listings can't be ${action}.`;
+  if (status === 'reserved') {
+    return `This listing is reserved while a buyer pays, so it can't be ${action}.`;
+  }
+  return `Removed listings can't be ${action}.`;
+}
+
+export type ReportReasonOption = { value: ReportReason; label: string };
+
+export const REPORT_REASON_OPTIONS: ReportReasonOption[] = [
+  { value: 'misleading', label: 'Misleading description or photos' },
+  { value: 'prohibited', label: 'Prohibited or unsafe item' },
+  { value: 'fraud', label: 'Fraud or scam' },
+  { value: 'counterfeit', label: 'Counterfeit part' },
+  { value: 'other', label: 'Something else' },
+];
+
+export function reportReasonLabel(reason: ReportReason | string): string {
+  return REPORT_REASON_OPTIONS.find((option) => option.value === reason)?.label ?? reason;
+}
+
+export const LISTING_FIELD_TARGETS: Record<string, string> = {
+  title: 'field-title',
+  category: 'field-category',
+  brand: 'field-brand',
+  model: 'field-model',
+  condition: 'field-condition',
+  pricePence: 'field-price',
+  description: 'field-description',
+  defects: 'field-defects',
+  compatibility: 'field-compatibility',
+  imageIds: 'field-imageIds',
+  form: 'error-summary-title',
+};
+
+export function listingFieldId(field: string): string {
+  return LISTING_FIELD_TARGETS[field] ?? `field-${field.replace(/[^a-zA-Z0-9]+/g, '-')}`;
+}
+
+/** Converts Zod issues or server validation details into linked field errors. */
+export function toListingFieldErrors(
+  items: Array<{ field?: string; path?: Array<string | number>; message: string }>,
+): FieldError[] {
+  return items.map((item) => {
+    const field = item.field ?? item.path?.join('.') ?? 'form';
+    return {
+      field: field || 'form',
+      message: item.message,
+      targetId: listingFieldId(field || 'form'),
+    };
+  });
+}
+
+/** Which of the four listing steps owns a validation path. */
+export function listingStepForField(field: string): number {
+  if (field === 'title' || field === 'category' || field === 'brand' || field === 'model') return 0;
+  if (field === 'imageIds') return 1;
+  if (
+    field === 'condition' ||
+    field === 'pricePence' ||
+    field === 'description' ||
+    field === 'defects' ||
+    field === 'compatibility'
+  ) {
+    return 2;
+  }
+  return 3;
+}
+
+export interface ListingPriceResult {
+  ok: boolean;
+  pence?: number;
+  message?: string;
+}
+
+/** Parses the seller's pound price input strictly into integer pence. */
+export function parseListingPriceInput(input: string): ListingPriceResult {
+  const trimmed = input.trim();
+  if (!trimmed) return { ok: false, message: 'Enter your price' };
+  const pence = poundsToPence(trimmed);
+  if (pence === null) return { ok: false, message: 'Enter your price like 85 or 129.99' };
+  if (pence < LISTING_PRICE_MIN_PENCE) return { ok: false, message: 'Price must be at least £1' };
+  if (pence > LISTING_PRICE_MAX_PENCE) {
+    return { ok: false, message: 'Price must be £2,000 or less' };
+  }
+  return { ok: true, pence };
 }

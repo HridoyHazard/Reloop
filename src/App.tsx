@@ -14,6 +14,9 @@ import { ManageBookingPage } from './pages/ManageBookingPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { AuthPage } from './pages/AuthPage';
 import { MarketPage } from './pages/market/MarketPage';
+import { ListingPage } from './pages/market/ListingPage';
+import { ListingNewPage } from './pages/market/ListingNewPage';
+import { ListingEditPage } from './pages/market/ListingEditPage';
 import { ExchangeLandingPage } from './pages/exchange/ExchangeLandingPage';
 import { ExchangePartsPage } from './pages/exchange/ExchangePartsPage';
 import { ExchangePartPage } from './pages/exchange/ExchangePartPage';
@@ -66,18 +69,9 @@ export default function App() {
                 path="market"
                 element={<MarketPage />}
               />
-              <Route
-                path="market/new"
-                element={guarded(page('List a used part', 'Sell an old or unused part with your own photos, price and condition.'))}
-              />
-              <Route
-                path="market/:id"
-                element={page('Listing', 'Real photos, condition, disclosed defects and seller details.')}
-              />
-              <Route
-                path="market/:id/edit"
-                element={guarded(page('Edit listing', 'Update the details of your used-part listing.'))}
-              />
+              <Route path="market/new" element={guarded(<ListingNewPage />)} />
+              <Route path="market/:id" element={<ListingPage />} />
+              <Route path="market/:id/edit" element={guarded(<ListingEditPage />)} />
 
               <Route path="login" element={<AuthPage key="login" mode="login" />} />
               <Route path="register" element={<AuthPage key="register" mode="register" />} />
