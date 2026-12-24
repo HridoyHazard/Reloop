@@ -5,6 +5,7 @@ import rawCatalog from '../../shared/catalog.json';
 import { calculateQuote, formatGBP } from '../../shared/pricing.js';
 import type { Catalog, Category } from '../types';
 import { RepairIcon } from './RepairIcon';
+import { RepairOrReplaceAdvice } from './RepairOrReplaceAdvice';
 
 const catalog = rawCatalog as Catalog;
 
@@ -131,6 +132,8 @@ export function EstimateCard() {
         Book this repair
         <ArrowRight size={18} aria-hidden="true" />
       </Link>
+
+      <RepairOrReplaceAdvice repairId={repair.id} isStudent={isStudent} variant="estimate" />
 
       <p className="estimate__fineprint">
         From-price. We confirm the exact quote after a quick assessment, before any work starts.

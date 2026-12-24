@@ -71,4 +71,24 @@ describe('EstimateCard', () => {
       '/book?repair=phone-screen&student=0',
     );
   });
+
+  it('suggests a repair-or-replace alternative for an expensive repair', () => {
+    renderEstimator();
+
+    const advice = screen.getByTestId('repair-or-replace');
+    expect(advice.textContent).toContain('iPhone 13 OLED display assembly');
+    expect(advice.textContent).toContain('£129');
+    expect(advice.textContent).toContain('£97');
+    expect(screen.getByRole('link', { name: /see this exchange part/i }).getAttribute('href')).toBe(
+      '/exchange/parts/iphone-13-oled-display',
+    );
+  });
+
+  it('hides the repair-or-replace alternative for a cheap repair', () => {
+    renderEstimator();
+
+    fireEvent.change(screen.getByLabelText('Repair type'), { target: { value: 'phone-battery' } });
+
+    expect(screen.queryByTestId('repair-or-replace')).toBeNull();
+  });
 });

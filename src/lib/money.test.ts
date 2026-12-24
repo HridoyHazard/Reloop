@@ -30,5 +30,9 @@ describe('poundsToPence', () => {
     expect(poundsToPence('abc')).toBeNull();
     expect(poundsToPence('-1')).toBeNull();
     expect(poundsToPence('12.345')).toBeNull();
+    expect(poundsToPence('1,2')).toBeNull();
+    expect(poundsToPence('12,34')).toBeNull();
+    expect(poundsToPence('1,2345')).toBeNull();
+    expect(poundsToPence(',500')).toBeNull();
   });
 });

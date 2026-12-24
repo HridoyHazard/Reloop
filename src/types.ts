@@ -322,6 +322,23 @@ export interface MarketFacets {
   priceRange: { minPence: number; maxPence: number } | null;
 }
 
+export interface SavedSearchFilters {
+  category?: PartCategory;
+  brand?: string;
+  model?: string;
+  condition?: PartCondition;
+  minPrice?: number;
+  maxPrice?: number;
+  q?: string;
+}
+
+export interface SavedSearch {
+  id: string;
+  filters: SavedSearchFilters;
+  summary: string;
+  createdAt: string;
+}
+
 export interface ListingInput {
   title: string;
   category: PartCategory;
@@ -470,4 +487,33 @@ export interface PaymentLedgerEntry {
   currency: string;
   status: string;
   createdAt: string;
+}
+
+export interface RepairOrReplacePart {
+  slug: string;
+  title: string;
+  category: PartCategory;
+  brand: string;
+  model: string;
+  condition: PartCondition;
+  spec: string;
+  pricePence: number;
+}
+
+export interface RepairOrReplaceAdvice {
+  repairId: string;
+  repairName: string;
+  repairPricePence: number;
+  standardPricePence: number;
+  thresholdPence: number;
+  studentDiscountApplied: boolean;
+  part: RepairOrReplacePart | null;
+  creditPence: number;
+  appliedCreditPence: number;
+  netPence: number | null;
+  postagePence: number;
+  exchangeHref: string;
+  partHref: string;
+  browseHref: string;
+  marketHref: string;
 }

@@ -12,6 +12,7 @@ interface FilterBarProps {
   onClearAll: () => void;
   resultCount: number;
   resultNoun: string;
+  loading?: boolean;
   children?: ReactNode;
 }
 
@@ -21,12 +22,15 @@ export function FilterBar({
   onClearAll,
   resultCount,
   resultNoun,
+  loading = false,
   children,
 }: FilterBarProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const hasControls = Boolean(children);
-  const countLabel = `${resultCount} ${resultNoun}${resultCount === 1 ? '' : 's'} found`;
+  const countLabel = loading
+    ? 'Loading results…'
+    : `${resultCount} ${resultNoun}${resultCount === 1 ? '' : 's'} found`;
 
   return (
     <section className="filter-bar" aria-label="Filter results">

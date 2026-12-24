@@ -34,6 +34,7 @@ import { usePageTitle } from '../lib/usePageTitle';
 import { ErrorSummary } from '../components/ErrorSummary';
 import { SelectField, TextAreaField, TextField } from '../components/Field';
 import { RepairIcon } from '../components/RepairIcon';
+import { RepairOrReplaceAdvice } from '../components/RepairOrReplaceAdvice';
 
 const catalog = rawCatalog as Catalog;
 
@@ -881,6 +882,13 @@ export function BookPage() {
                       No payment is taken on this website. The exact quote is confirmed after assessment and before any work starts.
                     </p>
                   </section>
+
+                  <RepairOrReplaceAdvice
+                    repairId={repair.id}
+                    isStudent={form.isStudent}
+                    device={{ brand: form.brand, model: form.model }}
+                    variant="review"
+                  />
                 </div>
               ) : null}
 
@@ -959,6 +967,13 @@ export function BookPage() {
                 {form.isStudent ? (
                   <p className="booking-summary__saving">You save {formatCurrency(quote.discountPence)}</p>
                 ) : null}
+
+                <RepairOrReplaceAdvice
+                  repairId={repair.id}
+                  isStudent={form.isStudent}
+                  device={{ brand: form.brand, model: form.model }}
+                  variant="summary"
+                />
               </>
             ) : (
               <div className="booking-summary__empty">

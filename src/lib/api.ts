@@ -77,8 +77,11 @@ async function requestEnvelope<T, M = undefined>(
     });
   } catch (error) {
     if (error instanceof ApiError) throw error;
+    const isBookingCall = path.startsWith('/api/bookings') || path.startsWith('/api/availability');
     throw new ApiError(
-      "We couldn't reach the booking service. Check your connection and try again.",
+      isBookingCall
+        ? "We couldn't reach the booking service. Check your connection and try again."
+        : "We couldn't reach ReLoop. Check your connection and try again.",
       0,
       'network_error',
     );

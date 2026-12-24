@@ -67,8 +67,8 @@ export function ExchangeRequestPage() {
   const locationState = (location.state ?? null) as LocationState | null;
 
   const [request, setRequest] = useState<TradeIn | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const [loading, setLoading] = useState(Boolean(id));
+  const [notFound, setNotFound] = useState(!id);
   const [loadError, setLoadError] = useState(false);
 
   const [createdNotice, setCreatedNotice] = useState<string | null>(locationState?.notice ?? null);
@@ -113,8 +113,30 @@ export function ExchangeRequestPage() {
   }, [id]);
 
   useEffect(() => {
-    void loadRequest();
-  }, [loadRequest]);
+    if (!id) return;
+    let active = true;
+    getExchangeRequest(id)
+      .then((result) => {
+        if (!active) return;
+        setRequest(result);
+        setNotFound(false);
+        setLoadError(false);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        if (error instanceof ApiError && error.status === 404) {
+          setNotFound(true);
+        } else {
+          setLoadError(true);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
   async function handleWithdraw() {
     if (!request) return;

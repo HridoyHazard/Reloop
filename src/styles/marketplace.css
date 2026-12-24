@@ -1967,12 +1967,333 @@
   font-size: 1.15rem;
 }
 
+/* Marketplace filters, saved searches & price alerts ----------------------- */
+.market-filter {
+  display: grid;
+  gap: 1rem;
+}
+
+.market-filter__search {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.market-filter__search-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+
+.market-filter__search-row .mp-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.market-filter__search-row .btn {
+  flex: none;
+}
+
+.market-filter__price {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.market-filter__price-error {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.market-filter__facets-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.market-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.market-toolbar__note {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.market-toolbar__sort {
+  min-width: min(100%, 13rem);
+}
+
+.saved-search-panel {
+  display: grid;
+  gap: 1rem;
+  padding: var(--mp-panel-pad);
+  border-radius: var(--mp-card-radius);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal-deep);
+  box-shadow: var(--shadow-sm);
+}
+
+.saved-search-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.saved-search-panel__head > div:first-child {
+  min-width: 0;
+  max-width: 44rem;
+}
+
+.saved-search-panel__head h2 {
+  margin: 0.15rem 0 0.35rem;
+  font-size: clamp(1.3rem, 2.4vw, 1.65rem);
+}
+
+.saved-search-panel__head p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.saved-search-panel__save {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+}
+
+.saved-search-panel__hint {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.saved-search-panel .mp-notice {
+  margin: 0;
+}
+
+.saved-search-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.saved-search-panel__column {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.saved-search-panel__alerts-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.saved-search-panel__subhead {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--forest-dark);
+}
+
+.saved-search-panel__unread {
+  margin: 0;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--lime);
+  color: var(--forest-dark);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.saved-search-panel__empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.saved-search-panel__empty svg {
+  flex: none;
+  margin-top: 0.2rem;
+}
+
+.saved-search-panel__read-all {
+  justify-self: start;
+}
+
+.saved-search-panel .inline-alert {
+  margin-bottom: 0;
+}
+
+.saved-list,
+.alerts-list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--cream);
+}
+
+.saved-list__copy {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.saved-list__summary {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.saved-list__meta {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.saved-list__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.saved-list__delete {
+  --btn-fg: var(--danger-dark);
+}
+
+.saved-list__delete:hover {
+  --btn-bg: var(--danger-soft);
+}
+
+.alerts-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.alerts-list__item--unread {
+  border-color: rgba(15, 127, 107, 0.4);
+  border-left: 3px solid var(--teal-deep);
+  background: var(--cream);
+}
+
+.alerts-list__copy {
+  min-width: 0;
+  flex: 1 1 13rem;
+}
+
+.alerts-list__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.alerts-list__body {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.alerts-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.25rem;
+  margin: 0.3rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.alerts-list__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.15rem;
+  font-weight: 800;
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.alerts-list__link:hover {
+  color: var(--forest-dark);
+}
+
+.alerts-list__link:focus-visible {
+  outline: 3px solid var(--teal-deep);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.alerts-list__read {
+  flex: none;
+}
+
 /* Responsive --------------------------------------------------------------- */
 @media (max-width: 980px) {
   .mp-hero__grid,
   .listing-detail,
   .admin-detail-grid,
-  .mp-layout {
+  .mp-layout,
+  .saved-search-panel__grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -2013,6 +2334,18 @@
 @media (max-width: 560px) {
   .mp-steps-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .market-filter__price {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .market-filter__search-row {
+    flex-wrap: wrap;
+  }
+
+  .market-filter__search-row .btn {
+    width: 100%;
   }
 
   .mp-card__footer {

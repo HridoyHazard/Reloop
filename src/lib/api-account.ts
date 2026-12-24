@@ -23,12 +23,19 @@ export async function listNotifications(): Promise<NotificationItem[]> {
   return notifications;
 }
 
-export async function markNotificationRead(id: string): Promise<void> {
-  await request<void>(`/api/notifications/${encodeURIComponent(id)}/read`, { method: 'POST' });
+export async function markNotificationRead(id: string): Promise<NotificationItem> {
+  const { notification } = await request<{ notification: NotificationItem }>(
+    `/api/notifications/${encodeURIComponent(id)}/read`,
+    { method: 'POST' },
+  );
+  return notification;
 }
 
-export async function markAllNotificationsRead(): Promise<void> {
-  await request<void>('/api/notifications/read-all', { method: 'POST' });
+export async function markAllNotificationsRead(): Promise<number> {
+  const { updated } = await request<{ updated: number }>('/api/notifications/read-all', {
+    method: 'POST',
+  });
+  return updated;
 }
 
 export async function listAdminTradeIns(status?: string): Promise<TradeIn[]> {

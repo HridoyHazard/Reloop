@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -144,31 +144,37 @@ export function ExchangeNewPage() {
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const hasMounted = useRef(false);
 
-  const loadParts = useCallback(async () => {
+  const [partsAttempt, setPartsAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    listParts()
+      .then((list) => {
+        if (!active) return;
+        setParts(list);
+        setPartsError(false);
+        setForm((previous) => {
+          if (!previous.partSlug) return previous;
+          if (list.some((part) => part.slug === previous.partSlug)) return previous;
+          return { ...previous, partSlug: '' };
+        });
+      })
+      .catch(() => {
+        if (active) setPartsError(true);
+      })
+      .finally(() => {
+        if (active) setPartsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [partsAttempt]);
+
+  function retryParts() {
     setPartsLoading(true);
     setPartsError(false);
-    try {
-      const list = await listParts();
-      setParts(list);
-    } catch {
-      setPartsError(true);
-    } finally {
-      setPartsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadParts();
-  }, [loadParts]);
-
-  useEffect(() => {
-    if (parts.length === 0) return;
-    setForm((previous) => {
-      if (!previous.partSlug) return previous;
-      if (parts.some((part) => part.slug === previous.partSlug)) return previous;
-      return { ...previous, partSlug: '' };
-    });
-  }, [parts]);
+    setPartsAttempt((value) => value + 1);
+  }
 
   useEffect(() => {
     if (!hasMounted.current) {
@@ -537,7 +543,7 @@ export function ExchangeNewPage() {
                         <button
                           type="button"
                           className="inline-alert__action"
-                          onClick={() => void loadParts()}
+                          onClick={retryParts}
                         >
                           <RefreshCw size={15} aria-hidden="true" />
                           Try again

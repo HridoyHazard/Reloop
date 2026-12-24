@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -59,22 +59,33 @@ export function ExchangeLandingPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  const loadParts = useCallback(async () => {
-    setLoading(true);
-    setError(false);
-    try {
-      const list = await listParts();
-      setParts(list);
-    } catch {
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    void loadParts();
-  }, [loadParts]);
+    let active = true;
+    listParts()
+      .then((list) => {
+        if (active) {
+          setParts(list);
+          setError(false);
+        }
+      })
+      .catch(() => {
+        if (active) setError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+
+  function retryParts() {
+    setLoading(true);
+    setError(false);
+    setAttempt((value) => value + 1);
+  }
 
   const exampleEstimate = estimateOldPart({
     ...EXAMPLE_OLD_PART,
@@ -279,7 +290,7 @@ export function ExchangeLandingPage() {
               <CircleAlert size={20} aria-hidden="true" />
               <div>
                 <p>We could not load the exchange parts right now.</p>
-                <button type="button" className="inline-alert__action" onClick={() => void loadParts()}>
+                <button type="button" className="inline-alert__action" onClick={retryParts}>
                   <RefreshCw size={15} aria-hidden="true" />
                   Try again
                 </button>

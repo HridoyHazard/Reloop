@@ -18,10 +18,14 @@ export function formatMoney(pence: number): string {
  * Parses a user-entered pound amount ("12.50", "2,000") into integer pence.
  * Returns null for missing, malformed, negative or over-precise input.
  */
+const PLAIN_POUNDS = /^\d+(?:\.\d{1,2})?$/;
+const GROUPED_POUNDS = /^\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$/;
+
 export function poundsToPence(input: string): number | null {
   if (typeof input !== 'string') return null;
-  const cleaned = input.trim().replace(/,/g, '');
-  if (!/^\d+(?:\.\d{1,2})?$/.test(cleaned)) return null;
+  const trimmed = input.trim();
+  if (!PLAIN_POUNDS.test(trimmed) && !GROUPED_POUNDS.test(trimmed)) return null;
+  const cleaned = trimmed.replace(/,/g, '');
 
   const [whole, fraction = ''] = cleaned.split('.');
   const pounds = Number(whole);

@@ -8,6 +8,8 @@ import type {
   ListingQuery,
   MarketFacets,
   Report,
+  SavedSearch,
+  SavedSearchFilters,
 } from '../types';
 
 export async function listListings(
@@ -34,8 +36,7 @@ export async function listListings(
 }
 
 export async function getMarketFacets(): Promise<MarketFacets> {
-  const { facets } = await request<{ facets: MarketFacets }>('/api/market/filters');
-  return facets;
+  return request<MarketFacets>('/api/market/filters');
 }
 
 export async function getListing(id: string): Promise<Listing> {
@@ -105,6 +106,23 @@ export async function uploadImage(file: File, purpose: 'listing' | 'tradein'): P
 
 export async function deleteImage(id: string): Promise<void> {
   await request<void>(`/api/images/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export async function listSavedSearches(): Promise<SavedSearch[]> {
+  const { savedSearches } = await request<{ savedSearches: SavedSearch[] }>('/api/saved-searches');
+  return savedSearches;
+}
+
+export async function createSavedSearch(filters: SavedSearchFilters): Promise<SavedSearch> {
+  const { savedSearch } = await request<{ savedSearch: SavedSearch }>('/api/saved-searches', {
+    method: 'POST',
+    body: JSON.stringify(filters),
+  });
+  return savedSearch;
+}
+
+export async function deleteSavedSearch(id: string): Promise<void> {
+  await request<void>(`/api/saved-searches/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
 
 export type { CheckoutSessionResult };
