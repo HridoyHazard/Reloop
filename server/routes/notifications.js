@@ -17,6 +17,14 @@ function route(handler) {
   };
 }
 
+function notificationType(value) {
+  if (value === undefined || value === null || value === '') return { type: null };
+  if (typeof value !== 'string' || !/^[a-z][a-z0-9_]{0,49}$/.test(value.trim())) {
+    return { error: 'Choose a valid notification type.' };
+  }
+  return { type: value.trim() };
+}
+
 /**
  * In-app notification routes, mounted at `/api/notifications`.
  *
@@ -60,7 +68,20 @@ export function createNotificationsRouter({
   router.get(
     '/',
     route(async (req, res) => {
-      const notifications = await service.listForUser({ userId: req.user._id });
+      const parsedType = notificationType(req.query.type);
+      if (parsedType.error) {
+        return res.status(422).json({
+          error: {
+            code: 'validation_error',
+            message: 'Please check the highlighted details and try again.',
+            details: [{ field: 'type', message: parsedType.error }],
+          },
+        });
+      }
+      const notifications = await service.listForUser({
+        userId: req.user._id,
+        type: parsedType.type,
+      });
       return res.json({ data: { notifications } });
     }),
   );
@@ -68,7 +89,20 @@ export function createNotificationsRouter({
   router.post(
     '/read-all',
     route(async (req, res) => {
-      const updated = await service.markAllRead({ userId: req.user._id });
+      const parsedType = notificationType(req.body?.type);
+      if (parsedType.error) {
+        return res.status(422).json({
+          error: {
+            code: 'validation_error',
+            message: 'Please check the highlighted details and try again.',
+            details: [{ field: 'type', message: parsedType.error }],
+          },
+        });
+      }
+      const updated = await service.markAllRead({
+        userId: req.user._id,
+        type: parsedType.type,
+      });
       return res.json({ data: { updated } });
     }),
   );

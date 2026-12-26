@@ -155,6 +155,14 @@ describe('createRequest', () => {
     await expect(createRequest()).rejects.toMatchObject({ status: 422, code: 'invalid_part' });
   });
 
+  it('rejects an exchange request when the replacement part is out of stock', async () => {
+    const part = await repositories.parts.findOne({ slug: PART_SLUG });
+    await repositories.parts.update(part._id, { stock: 0 });
+
+    await expect(createRequest()).rejects.toMatchObject({ status: 422, code: 'invalid_part' });
+    expect(await repositories.tradeIns.count()).toBe(0);
+  });
+
   it('rejects photos that do not exist, belong to someone else, or are not private trade-in photos', async () => {
     await repositories.images.insert({
       _id: 'img-other',
@@ -448,6 +456,26 @@ describe('assessment and approval', () => {
     expect(stored.valuation.assessedValuePence).toBe(5000);
     expect(stored.status).toBe('approved');
     expect(await repositories.auditLog.count({ targetId: created.id, action: 'tradein.assess' })).toBe(1);
+  });
+
+  it('reserves the last unit atomically so two approvals cannot oversell it', async () => {
+    const first = await createOpened();
+    const second = await createOpened();
+    const part = await repositories.parts.findOne({ slug: PART_SLUG });
+    await repositories.parts.update(part._id, { stock: 1 });
+
+    const outcomes = await Promise.allSettled([
+      service.approve({ id: first.id, actor: ADMIN, assessedValuePence: 5000 }),
+      service.approve({ id: second.id, actor: ADMIN, assessedValuePence: 5000 }),
+    ]);
+
+    expect(outcomes.filter((outcome) => outcome.status === 'fulfilled')).toHaveLength(1);
+    const rejected = outcomes.find((outcome) => outcome.status === 'rejected');
+    expect(rejected?.status).toBe('rejected');
+    if (rejected?.status === 'rejected') {
+      expect(rejected.reason).toMatchObject({ status: 409, code: 'part_unavailable' });
+    }
+    expect((await repositories.parts.findById(part._id)).stock).toBe(0);
   });
 
   it('accepts a zero valuation and charges the full part price plus postage', async () => {

@@ -118,6 +118,7 @@
   padding: 0.45rem 0.8rem;
   font-size: 0.9rem;
   font-weight: 700;
+  white-space: nowrap;
   color: var(--ink-soft);
   text-decoration: none;
   border-radius: var(--radius-pill);
@@ -139,6 +140,11 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
+}
+
+.site-header__cta {
+  flex: none;
+  white-space: nowrap;
 }
 
 .header__manage {

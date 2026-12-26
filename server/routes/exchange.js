@@ -161,7 +161,11 @@ export function createExchangeRouter({
           error: { code: 'not_found', message: "We couldn't find that exchange request." },
         });
       }
-      if (request.status !== 'approved' || request.payment?.status !== 'unpaid') {
+      const paymentStatus = request.payment?.status;
+      if (
+        request.status !== 'approved' ||
+        (paymentStatus !== 'unpaid' && paymentStatus !== 'pending')
+      ) {
         return res.status(409).json({
           error: {
             code: 'invalid_transition',
@@ -241,6 +245,15 @@ export function createAdminExchangeRouter({
   router.get('/trade-ins/:id', async (req, res) => {
     try {
       const request = await service.getForAdmin({ id: req.params.id, actor: req.user });
+      return res.json({ data: { request } });
+    } catch (error) {
+      return sendError(res, error);
+    }
+  });
+
+  router.post('/trade-ins/:id/open', async (req, res) => {
+    try {
+      const request = await service.openForAdmin({ id: req.params.id, actor: req.user });
       return res.json({ data: { request } });
     } catch (error) {
       return sendError(res, error);

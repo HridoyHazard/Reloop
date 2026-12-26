@@ -138,7 +138,7 @@ async function submitTradeIn(user, overrides = {}) {
 }
 
 async function openTradeIn(admin, id) {
-  const res = await call('get', `/api/admin/trade-ins/${id}`, { user: admin });
+  const res = await call('post', `/api/admin/trade-ins/${id}/open`, { user: admin });
   if (res.status !== 200) throw new Error(`open failed: ${res.status} ${JSON.stringify(res.body)}`);
   return res.body.data.request;
 }
@@ -553,6 +553,27 @@ describe('POST /api/exchange/requests/:id/checkout', () => {
     expect(approved.pricing.payablePence).toBe(7900);
   });
 
+  it('lets the owner start a fresh session when the previous card attempt is still pending', async () => {
+    const owner = await registerUser();
+    const admin = await registerAdmin();
+    const created = await submitTradeIn(owner);
+    await openTradeIn(admin, created.id);
+    await approveTradeIn(admin, created.id, 5000);
+    await repositories.tradeIns.update(created.id, {
+      payment: {
+        status: 'pending',
+        provider: 'stripe',
+        sessionId: 'cs_previous_attempt',
+        paidAt: null,
+      },
+    });
+
+    const res = await call('post', `/api/exchange/requests/${created.id}/checkout`, { user: owner });
+
+    expect(res.status).toBe(200);
+    expect(checkoutTradeIn).toHaveBeenCalledTimes(1);
+  });
+
   it('refuses a second checkout once the request is paid', async () => {
     const owner = await registerUser();
     const admin = await registerAdmin();
@@ -658,20 +679,30 @@ describe('admin trade-in routes', () => {
     expect(empty.body.data.requests).toEqual([]);
   });
 
-  it('opens a pending request for review when an admin views it, notifying the student', async () => {
+  it('keeps GET read-only and opens a pending request only through the explicit action', async () => {
     const owner = await registerUser();
     const admin = await registerAdmin();
     const created = await submitTradeIn(owner);
 
-    const res = await call('get', `/api/admin/trade-ins/${created.id}`, { user: admin });
+    const readOnly = await call('get', `/api/admin/trade-ins/${created.id}`, { user: admin });
+    expect(readOnly.status).toBe(200);
+    expect(readOnly.body.data.request).toMatchObject({
+      id: created.id,
+      status: 'pending',
+      student: { id: owner.user.id, displayName: 'Ada Lovelace' },
+    });
+    expect(
+      await repositories.notifications.count({ userId: owner.user.id, type: 'tradein_under_review' }),
+    ).toBe(0);
 
-    expect(res.status).toBe(200);
-    expect(res.body.data.request).toMatchObject({
+    const opened = await call('post', `/api/admin/trade-ins/${created.id}/open`, { user: admin });
+    expect(opened.status).toBe(200);
+    expect(opened.body.data.request).toMatchObject({
       id: created.id,
       status: 'under_review',
       student: { id: owner.user.id, displayName: 'Ada Lovelace' },
     });
-    expect(res.body.data.request.history.map((entry) => entry.status)).toEqual([
+    expect(opened.body.data.request.history.map((entry) => entry.status)).toEqual([
       'pending',
       'under_review',
     ]);

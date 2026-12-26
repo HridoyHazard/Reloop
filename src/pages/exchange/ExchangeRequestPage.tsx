@@ -14,6 +14,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { TradeIn } from '../../types';
+import { EXCHANGE_POSTAGE_PENCE } from '../../../shared/parts-pricing.js';
 import {
   cancelExchangeRequest,
   checkoutExchangeRequest,
@@ -287,7 +288,9 @@ export function ExchangeRequestPage() {
   const payable = request.pricing.payablePence;
   const paid = request.payment.status === 'paid';
   const approvedUnpaid =
-    request.status === 'approved' && request.payment.status === 'unpaid' && payable > 0;
+    request.status === 'approved' &&
+    (request.payment.status === 'unpaid' || request.payment.status === 'pending') &&
+    payable > 0;
   const canWithdraw = request.status === 'pending';
   const showRecordedPanel = recordedMode && !paid && !cancelled;
   const paymentNotice =
@@ -501,8 +504,8 @@ export function ExchangeRequestPage() {
                   <p className="mp-notice mp-notice--info">
                     <PackageSearch size={18} aria-hidden="true" />
                     <span>
-                      A flat £3.49 tracked postage is included in your balance. We will send the
-                      tracked label once your trade-in is approved.
+                      A flat {formatMoney(EXCHANGE_POSTAGE_PENCE)} tracked postage is included in
+                      your balance. We will send the tracked label once your trade-in is approved.
                     </span>
                   </p>
                 ) : (
@@ -577,7 +580,9 @@ export function ExchangeRequestPage() {
                       </div>
                     ) : null}
                     <p className="muted">
-                      Your trade-in is approved. Pay the difference to complete your exchange.
+                      {request.payment.status === 'pending'
+                        ? 'Your previous payment attempt was not completed. You can safely try again below.'
+                        : 'Your trade-in is approved. Pay the difference to complete your exchange.'}
                     </p>
                     <button
                       type="button"

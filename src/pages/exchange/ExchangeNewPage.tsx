@@ -12,6 +12,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { tradeInSchema } from '../../../shared/parts-validation.js';
+import { EXCHANGE_POSTAGE_PENCE } from '../../../shared/parts-pricing.js';
 import type {
   FieldError,
   FulfilmentMethod,
@@ -772,7 +773,7 @@ export function ExchangeNewPage() {
                     </div>
                     <p className="choice-fieldset__hint">
                       {form.fulfilment === 'postage'
-                        ? 'Send your old part by tracked postage. A flat £3.49 postage is added to your balance.'
+                        ? `Send your old part by tracked postage. A flat ${formatMoney(EXCHANGE_POSTAGE_PENCE)} postage is added to your balance.`
                         : 'Drop your old part at the London studio. Collection is free.'}
                     </p>
                     {fulfilmentError ? (
@@ -1064,7 +1065,9 @@ export function ExchangeNewPage() {
                   </strong>
                 </div>
                 {form.fulfilment === 'postage' ? (
-                  <p className="booking-summary__saving">Includes £3.49 tracked postage</p>
+                  <p className="booking-summary__saving">
+                    Includes {formatMoney(EXCHANGE_POSTAGE_PENCE)} tracked postage
+                  </p>
                 ) : null}
               </>
             ) : (

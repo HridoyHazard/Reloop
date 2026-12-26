@@ -19,8 +19,11 @@ export async function getAccountPayments(): Promise<PaymentLedgerEntry[]> {
   return payments;
 }
 
-export async function listNotifications(): Promise<NotificationItem[]> {
-  const { notifications } = await request<{ notifications: NotificationItem[] }>('/api/notifications');
+export async function listNotifications(type?: string): Promise<NotificationItem[]> {
+  const qs = type ? `?type=${encodeURIComponent(type)}` : '';
+  const { notifications } = await request<{ notifications: NotificationItem[] }>(
+    `/api/notifications${qs}`,
+  );
   return notifications;
 }
 
@@ -32,9 +35,11 @@ export async function markNotificationRead(id: string): Promise<NotificationItem
   return notification;
 }
 
-export async function markAllNotificationsRead(): Promise<number> {
+export async function markAllNotificationsRead(type?: string): Promise<number> {
+  const options: RequestInit = { method: 'POST' };
+  if (type) options.body = JSON.stringify({ type });
   const { updated } = await request<{ updated: number }>('/api/notifications/read-all', {
-    method: 'POST',
+    ...options,
   });
   return updated;
 }
@@ -48,6 +53,14 @@ export async function listAdminTradeIns(status?: string): Promise<TradeIn[]> {
 export async function getAdminTradeIn(id: string): Promise<TradeIn> {
   const { request: tradeIn } = await request<{ request: TradeIn }>(
     `/api/admin/trade-ins/${encodeURIComponent(id)}`,
+  );
+  return tradeIn;
+}
+
+export async function openAdminTradeIn(id: string): Promise<TradeIn> {
+  const { request: tradeIn } = await request<{ request: TradeIn }>(
+    `/api/admin/trade-ins/${encodeURIComponent(id)}/open`,
+    { method: 'POST' },
   );
   return tradeIn;
 }

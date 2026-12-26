@@ -42,22 +42,26 @@ export function isCommonPassword(password) {
 }
 
 const emailSchema = z
-  .string({ required_error: 'Enter your email address', invalid_type_error: 'Enter your email address' })
+  .string({ error: 'Enter your email address' })
   .trim()
   .min(1, 'Enter your email address')
   .max(254, 'Email address is too long')
   .email('Enter a valid email address');
 
 const displayNameSchema = z
-  .string({ required_error: 'Enter your name', invalid_type_error: 'Enter your name' })
+  .string({ error: 'Enter your name' })
   .trim()
   .min(2, 'Name must be at least 2 characters')
   .max(60, 'Name must be 60 characters or fewer');
 
 const passwordSchema = z
-  .string({ required_error: 'Enter a password', invalid_type_error: 'Enter a password' })
+  .string({ error: 'Enter a password' })
   .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`)
   .max(PASSWORD_MAX_LENGTH, `Password must be ${PASSWORD_MAX_LENGTH} characters or fewer`)
+  .refine(
+    (value) => value.length < PASSWORD_MIN_LENGTH || value.trim().length > 0,
+    'Password cannot be only spaces',
+  )
   .refine((value) => !isCommonPassword(value), {
     message: 'That password is too common. Choose something less predictable',
   });
@@ -67,7 +71,7 @@ export const registerSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
   isStudent: z
-    .boolean({ invalid_type_error: 'Tell us whether you are a student' })
+    .boolean({ error: 'Tell us whether you are a student' })
     .optional()
     .default(true),
 });
@@ -75,14 +79,14 @@ export const registerSchema = z.object({
 export const loginSchema = z.object({
   email: emailSchema,
   password: z
-    .string({ required_error: 'Enter your password', invalid_type_error: 'Enter your password' })
+    .string({ error: 'Enter your password' })
     .min(1, 'Enter your password')
     .max(PASSWORD_MAX_LENGTH + 50, 'Password is too long'),
 });
 
 export const passwordChangeSchema = z.object({
   currentPassword: z
-    .string({ required_error: 'Enter your current password', invalid_type_error: 'Enter your current password' })
+    .string({ error: 'Enter your current password' })
     .min(1, 'Enter your current password')
     .max(PASSWORD_MAX_LENGTH + 50, 'Password is too long'),
   newPassword: passwordSchema,

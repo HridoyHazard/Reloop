@@ -55,6 +55,11 @@ function createMongoStore(collection) {
       return updated ?? null;
     },
 
+    async updateMany(filter, patch) {
+      const result = await collection.updateMany(filter ?? {}, { $set: patch });
+      return result.modifiedCount;
+    },
+
     async delete(id) {
       const result = await collection.deleteOne({ _id: id });
       return result.deletedCount === 1;

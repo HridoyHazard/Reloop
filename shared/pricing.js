@@ -49,12 +49,20 @@ export function isStudentEmail(email) {
  * @param {number} pence
  * @returns {string}
  */
+const GBP_WHOLE = new Intl.NumberFormat('en-GB', {
+  style: 'currency',
+  currency: 'GBP',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+const GBP_PENCE = new Intl.NumberFormat('en-GB', {
+  style: 'currency',
+  currency: 'GBP',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 export function formatGBP(pence) {
   const hasPence = pence % 100 !== 0;
-  return new Intl.NumberFormat('en-GB', {
-    style: 'currency',
-    currency: 'GBP',
-    minimumFractionDigits: hasPence ? 2 : 0,
-    maximumFractionDigits: 2,
-  }).format(pence / 100);
+  return (hasPence ? GBP_PENCE : GBP_WHOLE).format(pence / 100);
 }

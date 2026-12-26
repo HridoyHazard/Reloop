@@ -10,12 +10,14 @@ interface AvailabilityResult {
 
 const EMPTY_RESULT: AvailabilityResult = { key: '', data: null, error: null };
 
-export function useAvailability(method: MethodId) {
+export function useAvailability(method: MethodId, enabled = true) {
   const [reloadToken, setReloadToken] = useState(0);
-  const requestKey = `${method}:${reloadToken}`;
+  const requestKey = enabled ? `${method}:${reloadToken}` : '';
   const [result, setResult] = useState<AvailabilityResult>(EMPTY_RESULT);
 
   useEffect(() => {
+    if (!enabled) return undefined;
+
     const controller = new AbortController();
     let active = true;
 
@@ -37,15 +39,15 @@ export function useAvailability(method: MethodId) {
       active = false;
       controller.abort();
     };
-  }, [method, requestKey]);
+  }, [enabled, method, requestKey]);
 
   const retry = useCallback(() => setReloadToken((value) => value + 1), []);
-  const loading = result.key !== requestKey;
+  const loading = enabled && result.key !== requestKey;
 
   return {
-    data: loading ? null : result.data,
+    data: enabled && !loading ? result.data : null,
     loading,
-    error: loading ? null : result.error,
+    error: enabled && !loading ? result.error : null,
     retry,
   };
 }

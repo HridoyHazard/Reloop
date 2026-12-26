@@ -184,6 +184,21 @@ function createMemoryStore(map) {
       return null;
     },
 
+    async updateMany(filter, patch) {
+      let updated = 0;
+      for (const [id, existing] of map.entries()) {
+        if (!matches(existing, filter)) continue;
+
+        const next = clone(existing);
+        for (const [key, value] of Object.entries(patch)) {
+          setPath(next, key, clone(value));
+        }
+        map.set(id, next);
+        updated += 1;
+      }
+      return updated;
+    },
+
     async delete(id) {
       return map.delete(id);
     },

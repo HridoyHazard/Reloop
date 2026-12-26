@@ -55,7 +55,7 @@ export function ServicesPage() {
           </div>
           <div className="page-hero__art" aria-hidden="true">
             <span className="page-hero__art-ring" />
-            <img src="/brand/reloop-mark.png" alt="" width="236" height="219" />
+            <img src="/brand/reloop-mark.webp" alt="" width="236" height="219" decoding="async" />
             <span className="page-hero__art-note">
               <Wrench size={18} />
               Fix first

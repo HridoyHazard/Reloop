@@ -51,6 +51,16 @@ describe('registration schema', () => {
     expect(registerSchema.safeParse({ displayName: 'Ada Lovelace', email: 'ada@ucl.ac.uk', password: 'Password1234' }).success).toBe(false);
   });
 
+  it('rejects a password made only of spaces', () => {
+    const result = registerSchema.safeParse({
+      displayName: 'Ada Lovelace',
+      email: 'ada@ucl.ac.uk',
+      password: '            ',
+    });
+    expect(result.success).toBe(false);
+    expect(result.error.issues.some((issue) => issue.message === 'Password cannot be only spaces')).toBe(true);
+  });
+
   it('strips unknown fields so role or status cannot be supplied', () => {
     const result = registerSchema.safeParse({
       displayName: 'Ada Lovelace',

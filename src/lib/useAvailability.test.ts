@@ -77,4 +77,21 @@ describe('useAvailability', () => {
     await Promise.resolve();
     expect(mockedGetAvailability).toHaveBeenCalledTimes(1);
   });
+
+  it('does not fetch until enabled, then loads when it becomes enabled', async () => {
+    mockedGetAvailability.mockResolvedValueOnce(response);
+
+    const { result, rerender } = renderHook(
+      ({ enabled }: { enabled: boolean }) => useAvailability('studio', enabled),
+      { initialProps: { enabled: false } },
+    );
+    expect(result.current.loading).toBe(false);
+    expect(result.current.data).toBeNull();
+    expect(mockedGetAvailability).not.toHaveBeenCalled();
+
+    rerender({ enabled: true });
+    expect(result.current.loading).toBe(true);
+    await waitFor(() => expect(result.current.data).toEqual(response));
+    expect(mockedGetAvailability).toHaveBeenCalledTimes(1);
+  });
 });

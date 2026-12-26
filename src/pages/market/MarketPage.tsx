@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { CircleAlert, PackageSearch, RefreshCw, Search } from 'lucide-react';
+import {
+  Camera,
+  CircleAlert,
+  PackageSearch,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  Tag,
+} from 'lucide-react';
 import { EmptyState } from '../../components/parts/EmptyState';
 import { FilterBar, type ActiveFilter } from '../../components/parts/FilterBar';
 import { ListingCard } from '../../components/parts/ListingCard';
@@ -226,7 +234,7 @@ export function MarketPage() {
   return (
     <>
       <section className="mp-hero">
-        <div className="container">
+        <div className="container mp-hero__grid">
           <div className="mp-hero__copy">
             <p className="eyebrow">Peer-to-peer marketplace</p>
             <h1>Used parts marketplace</h1>
@@ -244,6 +252,28 @@ export function MarketPage() {
               </Link>
             </div>
           </div>
+          <aside className="mp-hero__card" aria-labelledby="market-hero-card-title">
+            <p className="eyebrow eyebrow--lime">A clearer way to buy used</p>
+            <h2 id="market-hero-card-title">See the part. See the faults. Then decide.</h2>
+            <ul className="mp-hero__facts">
+              <li>
+                <Camera size={17} aria-hidden="true" />
+                Real seller photos — never stock or AI images
+              </li>
+              <li>
+                <Tag size={17} aria-hidden="true" />
+                Condition and defects disclosed before checkout
+              </li>
+              <li>
+                <ShieldCheck size={17} aria-hidden="true" />
+                Payment held until you confirm receipt
+              </li>
+            </ul>
+            <p>
+              Every listing belongs to a ReLoop account, so orders, messages and payouts stay
+              traceable from purchase to handover.
+            </p>
+          </aside>
         </div>
       </section>
 

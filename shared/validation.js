@@ -2,39 +2,47 @@ import { z } from 'zod';
 
 const METHOD_VALUES = ['studio', 'popup', 'postal'];
 const methodSchema = z.enum(METHOD_VALUES, {
-  errorMap: () => ({ message: 'Choose how you would like to hand over your device' }),
+  error: 'Choose how you would like to hand over your device',
 });
 
 const detailsFields = {
   firstName: z
-    .string({ required_error: 'Enter your first name', invalid_type_error: 'Enter your first name' })
+    .string({ error: 'Enter your first name' })
     .trim()
     .min(1, 'Enter your first name')
     .max(60, 'First name must be 60 characters or fewer'),
   lastName: z
-    .string({ required_error: 'Enter your last name', invalid_type_error: 'Enter your last name' })
+    .string({ error: 'Enter your last name' })
     .trim()
     .min(1, 'Enter your last name')
     .max(60, 'Last name must be 60 characters or fewer'),
   email: z
-    .string({ required_error: 'Enter your email address', invalid_type_error: 'Enter your email address' })
+    .string({ error: 'Enter your email address' })
     .trim()
     .min(1, 'Enter your email address')
     .max(254, 'Email address is too long')
     .email('Enter a valid email address'),
   phone: z
-    .string({ required_error: 'Enter a phone number', invalid_type_error: 'Enter a phone number' })
+    .string({ error: 'Enter a phone number' })
     .trim()
     .min(7, 'Enter a phone number we can reach you on')
     .max(20, 'Phone number must be 20 characters or fewer')
-    .regex(/^[0-9+()\-\s]+$/, 'Use numbers, spaces and + ( ) - only'),
+    .regex(/^[0-9+()\-\s]+$/, 'Use numbers, spaces and + ( ) - only')
+    .refine(
+      (value) => value.length < 7 || value.replace(/\D/g, '').length >= 7,
+      'Enter a phone number with at least 7 digits',
+    )
+    .refine(
+      (value) => value.replace(/\D/g, '').length <= 15,
+      'Phone number must have 15 digits or fewer',
+    ),
   brand: z
-    .string({ required_error: 'Choose your device brand', invalid_type_error: 'Choose your device brand' })
+    .string({ error: 'Choose your device brand' })
     .trim()
     .min(1, 'Choose your device brand')
     .max(40, 'Brand must be 40 characters or fewer'),
   model: z
-    .string({ required_error: 'Enter your device model', invalid_type_error: 'Enter your device model' })
+    .string({ error: 'Enter your device model' })
     .trim()
     .min(2, 'Enter your device model')
     .max(80, 'Model must be 80 characters or fewer'),
@@ -57,7 +65,7 @@ const detailsFields = {
     .optional()
     .default(''),
   termsAccepted: z
-    .boolean({ required_error: 'Please accept the repair terms to continue', invalid_type_error: 'Please accept the repair terms to continue' })
+    .boolean({ error: 'Please accept the repair terms to continue' })
     .refine((value) => value === true, { message: 'Please accept the repair terms to continue' }),
 };
 
@@ -84,20 +92,20 @@ export const bookingSchema = z
     method: methodSchema,
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a date'),
     slot: z.string().trim().min(1, 'Choose a time slot').max(30, 'Time slot is too long'),
-    isStudent: z.boolean({ required_error: 'Tell us whether to apply the student discount', invalid_type_error: 'Tell us whether to apply the student discount' }),
+    isStudent: z.boolean({ error: 'Tell us whether to apply the student discount' }),
     ...detailsFields,
   })
   .superRefine(addPostalIssues);
 
 export const lookupSchema = z.object({
   reference: z
-    .string({ required_error: 'Enter your booking reference', invalid_type_error: 'Enter your booking reference' })
+    .string({ error: 'Enter your booking reference' })
     .trim()
     .min(4, 'Enter your booking reference')
     .max(20, 'Booking reference is too long')
     .regex(/^[A-Za-z0-9-]+$/, 'Use the reference from your booking, like RL-AB12CD34'),
   email: z
-    .string({ required_error: 'Enter the email you booked with', invalid_type_error: 'Enter the email you booked with' })
+    .string({ error: 'Enter the email you booked with' })
     .trim()
     .min(1, 'Enter the email you booked with')
     .max(254, 'Email address is too long')

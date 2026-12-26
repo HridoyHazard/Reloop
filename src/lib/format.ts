@@ -1,77 +1,67 @@
 import type { Booking, FieldError, MethodId, StudentDiscountStatus } from '../types';
-import { isStudentEmail } from '../../shared/pricing.js';
+import { formatGBP, isStudentEmail } from '../../shared/pricing.js';
 
-export const formatGBP = (pence: number): string => {
-  const hasPence = pence % 100 !== 0;
-  return new Intl.NumberFormat('en-GB', {
-    style: 'currency',
-    currency: 'GBP',
-    minimumFractionDigits: hasPence ? 2 : 0,
-    maximumFractionDigits: 2,
-  }).format(pence / 100);
-};
+export { formatGBP };
+
+const DATE_SHORT = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+const DATE_LONG = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const DATE_SHORT_YEAR = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const WEEKDAY = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' });
+const DAY_MONTH = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+const CREATED_AT = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 
 function parseDateOnly(dateString: string): Date {
   return new Date(`${dateString}T12:00:00.000Z`);
 }
 
 export function formatDateShort(dateString: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  })
-    .format(parseDateOnly(dateString))
-    .replace(/,/g, '');
+  return DATE_SHORT.format(parseDateOnly(dateString)).replace(/,/g, '');
 }
 
 export function formatDateLong(dateString: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(parseDateOnly(dateString));
+  return DATE_LONG.format(parseDateOnly(dateString));
 }
 
 export function formatDateShortYear(dateString: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-    .format(parseDateOnly(dateString))
-    .replace(/,/g, '');
+  return DATE_SHORT_YEAR.format(parseDateOnly(dateString)).replace(/,/g, '');
 }
 
 export function formatWeekday(dateString: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    weekday: 'short',
-    timeZone: 'UTC',
-  }).format(parseDateOnly(dateString));
+  return WEEKDAY.format(parseDateOnly(dateString));
 }
 
 export function formatDayMonth(dateString: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  })
-    .format(parseDateOnly(dateString))
-    .replace(/,/g, '');
+  return DAY_MONTH.format(parseDateOnly(dateString)).replace(/,/g, '');
 }
 
 export function formatCreatedAt(isoString: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(isoString));
+  return CREATED_AT.format(new Date(isoString));
 }
 
 export function formatMethodWhen(method: MethodId, dateString: string, slot: string): string {
@@ -115,7 +105,7 @@ export function fieldIdFor(field: string): string {
 }
 
 export function toFieldErrors(
-  issues: Array<{ path: Array<string | number>; message: string }>,
+  issues: Array<{ path: PropertyKey[]; message: string }>,
 ): FieldError[] {
   const seen = new Set<string>();
   const errors: FieldError[] = [];

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
@@ -17,7 +17,15 @@ export function Layout() {
       </a>
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="site-main">
-        <Outlet />
+        <Suspense
+          fallback={
+            <div className="container section section--tight" role="status" aria-live="polite" aria-busy="true">
+              <p className="muted">Loading page…</p>
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </main>
       <SiteFooter />
     </div>

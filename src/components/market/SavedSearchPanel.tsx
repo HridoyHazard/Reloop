@@ -144,10 +144,10 @@ function SignedInSavedSearchPanel({ filters }: { filters: SavedSearchFilters }) 
 
   useEffect(() => {
     let active = true;
-    listNotifications()
+    listNotifications('saved_search_match')
       .then((list) => {
         if (active) {
-          setNotifications(list);
+          setNotifications(list.filter((item) => item.type === 'saved_search_match'));
           setAlertsLoadError(null);
         }
       })
@@ -238,7 +238,7 @@ function SignedInSavedSearchPanel({ filters }: { filters: SavedSearchFilters }) 
     setMarkingAll(true);
     setAlertsActionError(null);
     try {
-      await markAllNotificationsRead();
+      await markAllNotificationsRead('saved_search_match');
       const readAt = new Date().toISOString();
       setNotifications((previous) =>
         (previous ?? []).map((item) => (item.readAt ? item : { ...item, readAt })),
@@ -256,6 +256,16 @@ function SignedInSavedSearchPanel({ filters }: { filters: SavedSearchFilters }) 
   const visibleAlerts = showAllAlerts
     ? (notifications ?? [])
     : (notifications ?? []).slice(0, INITIAL_ALERTS_SHOWN);
+  const hasPanelContent = Boolean(
+    savedLoadError ||
+      alertsLoadError ||
+      savedActionError ||
+      alertsActionError ||
+      savedSearches === null ||
+      notifications === null ||
+      (savedSearches && savedSearches.length > 0) ||
+      (notifications && notifications.length > 0),
+  );
 
   return (
     <section className="saved-search-panel" aria-labelledby={headingId}>
@@ -300,6 +310,15 @@ function SignedInSavedSearchPanel({ filters }: { filters: SavedSearchFilters }) 
         </p>
       ) : null}
 
+      {!hasPanelContent ? (
+        <p className="saved-search-panel__quiet">
+          <Bell size={16} aria-hidden="true" />
+          <span>
+            No saved searches yet. Save a filter above to start. No alerts yet — matching listings
+            will appear here as price alerts.
+          </span>
+        </p>
+      ) : (
       <div className="saved-search-panel__grid">
         <div className="saved-search-panel__column">
           <h3 className="saved-search-panel__subhead">
@@ -498,6 +517,7 @@ function SignedInSavedSearchPanel({ filters }: { filters: SavedSearchFilters }) 
           )}
         </div>
       </div>
+      )}
     </section>
   );
 }

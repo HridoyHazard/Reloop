@@ -21,7 +21,21 @@ export function createStore(filePath) {
   }
 
   function persist() {
-    fs.writeFileSync(filePath, `${JSON.stringify(bookings, null, 2)}\n`, 'utf8');
+    // Write to a sibling temp file and atomically replace the live store, so a
+    // crash mid-write cannot leave a truncated bookings file on disk.
+    const tempPath = `${filePath}.${process.pid}.tmp`;
+    try {
+      fs.writeFileSync(tempPath, `${JSON.stringify(bookings, null, 2)}\n`, 'utf8');
+      fs.renameSync(tempPath, filePath);
+    } finally {
+      if (fs.existsSync(tempPath)) {
+        try {
+          fs.unlinkSync(tempPath);
+        } catch {
+          // Best-effort cleanup of a failed atomic write.
+        }
+      }
+    }
   }
 
   return {

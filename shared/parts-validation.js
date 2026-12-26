@@ -9,32 +9,40 @@ export const FULFILMENT_METHODS = ['collection', 'postage'];
 export const REPORT_REASONS = ['misleading', 'prohibited', 'fraud', 'counterfeit', 'other'];
 
 const categorySchema = z.enum(PART_CATEGORIES, {
-  errorMap: () => ({ message: 'Choose a part category' }),
+  error: 'Choose a part category',
 });
 
 const conditionSchema = z.enum(PART_CONDITIONS, {
-  errorMap: () => ({ message: 'Choose the condition of the part' }),
+  error: 'Choose the condition of the part',
 });
 
 const fulfilmentSchema = z.enum(FULFILMENT_METHODS, {
-  errorMap: () => ({ message: 'Choose collection or tracked postage' }),
+  error: 'Choose collection or tracked postage',
 });
 
 const imageIdSchema = z.string().trim().min(1).max(64);
 
 const emailSchema = z
-  .string({ required_error: 'Enter your email address', invalid_type_error: 'Enter your email address' })
+  .string({ error: 'Enter your email address' })
   .trim()
   .min(1, 'Enter your email address')
   .max(254, 'Email address is too long')
   .email('Enter a valid email address');
 
 const phoneSchema = z
-  .string({ required_error: 'Enter a phone number', invalid_type_error: 'Enter a phone number' })
+  .string({ error: 'Enter a phone number' })
   .trim()
   .min(7, 'Enter a phone number we can reach you on')
   .max(20, 'Phone number must be 20 characters or fewer')
-  .regex(/^[0-9+()\-\s]+$/, 'Use numbers, spaces and + ( ) - only');
+  .regex(/^[0-9+()\-\s]+$/, 'Use numbers, spaces and + ( ) - only')
+  .refine(
+    (value) => value.length < 7 || value.replace(/\D/g, '').length >= 7,
+    'Enter a phone number with at least 7 digits',
+  )
+  .refine(
+    (value) => value.replace(/\D/g, '').length <= 15,
+    'Phone number must have 15 digits or fewer',
+  );
 
 const addressFields = {
   addressLine: z.string().trim().max(120, 'Address must be 120 characters or fewer').optional().default(''),
@@ -67,34 +75,37 @@ function requireAddressForPostage(data, ctx) {
 
 export const listingSchema = z.object({
   title: z
-    .string({ required_error: 'Give your listing a title', invalid_type_error: 'Give your listing a title' })
+    .string({ error: 'Give your listing a title' })
     .trim()
     .min(3, 'Title must be at least 3 characters')
     .max(120, 'Title must be 120 characters or fewer'),
   category: categorySchema,
   brand: z
-    .string({ required_error: 'Enter the brand', invalid_type_error: 'Enter the brand' })
+    .string({ error: 'Enter the brand' })
     .trim()
     .min(1, 'Enter the brand')
     .max(40, 'Brand must be 40 characters or fewer'),
   model: z
-    .string({ required_error: 'Enter the model', invalid_type_error: 'Enter the model' })
+    .string({ error: 'Enter the model' })
     .trim()
     .min(1, 'Enter the model')
     .max(80, 'Model must be 80 characters or fewer'),
   condition: conditionSchema,
   pricePence: z
-    .number({ required_error: 'Enter your price', invalid_type_error: 'Enter your price in pounds' })
+    .number({
+      error: (issue) =>
+        issue.input === undefined ? 'Enter your price' : 'Enter your price in pounds',
+    })
     .int('Enter a price in whole pence')
     .min(LISTING_PRICE_MIN_PENCE, 'Price must be at least £1')
     .max(LISTING_PRICE_MAX_PENCE, 'Price must be £2,000 or less'),
   description: z
-    .string({ required_error: 'Describe the part', invalid_type_error: 'Describe the part' })
+    .string({ error: 'Describe the part' })
     .trim()
     .min(10, 'Describe the part in at least 10 characters')
     .max(2000, 'Description must be 2,000 characters or fewer'),
   defects: z
-    .string({ required_error: 'Disclose any wear or damage', invalid_type_error: 'Disclose any wear or damage' })
+    .string({ error: 'Disclose any wear or damage' })
     .trim()
     .min(3, 'Disclose any wear or damage, even if it is only light scratches')
     .max(1000, 'Defects must be 1,000 characters or fewer'),
@@ -114,9 +125,15 @@ export const listingUpdateSchema = listingSchema
       .max(6, 'Add no more than 6 photos')
       .optional(),
   })
-  .refine((data) => Object.keys(data).length > 0, {
-    message: 'Send at least one detail to update',
-  });
+  .refine(
+    (data) =>
+      Object.entries(data).some(
+        ([key, value]) => value !== undefined && !(key === 'compatibility' && value === ''),
+      ),
+    {
+      message: 'Send at least one detail to update',
+    },
+  );
 
 export const MARKET_SORTS = ['newest', 'price-asc', 'price-desc'];
 export const LISTING_STATUSES = ['draft', 'active', 'reserved', 'sold', 'removed'];
@@ -139,8 +156,10 @@ function optionalQueryInteger(label) {
     },
     z
       .number({
-        required_error: `Enter ${label}`,
-        invalid_type_error: `Enter ${label} as a whole number`,
+        error: (issue) =>
+          issue.input === undefined
+            ? `Enter ${label}`
+            : `Enter ${label} as a whole number`,
       })
       .int(`Enter ${label} as a whole number`)
       .min(0, `${label} cannot be negative`)
@@ -174,7 +193,7 @@ export const listingQuerySchema = z
     sort: z.preprocess(
       emptyQueryToUndefined,
       z
-        .enum(MARKET_SORTS, { errorMap: () => ({ message: 'Choose a valid sort order' }) })
+        .enum(MARKET_SORTS, { error: 'Choose a valid sort order' })
         .optional()
         .default('newest'),
     ),
@@ -187,7 +206,7 @@ export const listingQuerySchema = z
         return cleaned;
       },
       z
-        .number({ invalid_type_error: 'Enter page as a whole number of 1 or more' })
+        .number({ error: 'Enter page as a whole number of 1 or more' })
         .int('Enter page as a whole number of 1 or more')
         .min(1, 'Page must be 1 or more')
         .max(100000, 'Page is too large')
@@ -252,7 +271,7 @@ export const savedSearchSchema = z
 
 export const listingRemovalSchema = z.object({
   reason: z
-    .string({ required_error: 'Tell the seller why', invalid_type_error: 'Tell the seller why' })
+    .string({ error: 'Tell the seller why' })
     .trim()
     .min(5, 'Give a short reason the seller can act on')
     .max(500, 'Reason must be 500 characters or fewer'),
@@ -261,15 +280,15 @@ export const listingRemovalSchema = z.object({
 export const reportResolutionSchema = z
   .object({
     resolution: z.enum(['actioned', 'dismissed'], {
-      errorMap: () => ({ message: 'Choose how to resolve the report' }),
+      error: 'Choose how to resolve the report',
     }),
     note: z
-      .string({ required_error: 'Add a short note', invalid_type_error: 'Add a short note' })
+      .string({ error: 'Add a short note' })
       .trim()
       .min(3, 'Add a short note explaining the outcome')
       .max(500, 'Note must be 500 characters or fewer'),
     removeListing: z
-      .boolean({ invalid_type_error: 'Choose whether to remove the listing' })
+      .boolean({ error: 'Choose whether to remove the listing' })
       .optional()
       .default(false),
   })
@@ -286,7 +305,7 @@ export const reportResolutionSchema = z
 export const tradeInSchema = z
   .object({
     partSlug: z
-      .string({ required_error: 'Choose the part you want', invalid_type_error: 'Choose the part you want' })
+      .string({ error: 'Choose the part you want' })
       .trim()
       .min(1, 'Choose the part you want')
       .max(80, 'Part reference is too long'),
@@ -296,13 +315,13 @@ export const tradeInSchema = z
       model: z.string().trim().min(1, 'Enter the model of your old part').max(80, 'Model must be 80 characters or fewer'),
       condition: conditionSchema,
       ageMonths: z
-        .number({ required_error: 'Enter how old the part is', invalid_type_error: 'Enter how old the part is' })
+        .number({ error: 'Enter how old the part is' })
         .int('Enter the age in whole months')
         .min(0, 'Age cannot be negative')
         .max(240, 'Age must be 240 months or less'),
       specs: z.string().trim().max(300, 'Specs must be 300 characters or fewer').optional().default(''),
       defects: z
-        .string({ required_error: 'Describe any faults', invalid_type_error: 'Describe any faults' })
+        .string({ error: 'Describe any faults' })
         .trim()
         .min(3, 'Describe any faults or write "none"')
         .max(1000, 'Defects must be 1,000 characters or fewer'),
@@ -323,7 +342,7 @@ export const tradeInSchema = z
 
 export const orderCreateSchema = z
   .object({
-    listingId: z.string({ required_error: 'Choose a part to buy' }).trim().min(1, 'Choose a part to buy').max(64),
+    listingId: z.string({ error: 'Choose a part to buy' }).trim().min(1, 'Choose a part to buy').max(64),
     fulfilment: fulfilmentSchema,
     ...addressFields,
   })
@@ -339,7 +358,12 @@ export const estimateSchema = z.object({
 
 export const assessmentSchema = z.object({
   assessedValuePence: z
-    .number({ required_error: 'Enter the value you are offering', invalid_type_error: 'Enter the value in pounds' })
+    .number({
+      error: (issue) =>
+        issue.input === undefined
+          ? 'Enter the value you are offering'
+          : 'Enter the value in pounds',
+    })
     .int('Enter the value in whole pence')
     .min(0, 'Value cannot be negative')
     .max(200000, 'Value must be £2,000 or less'),
@@ -348,7 +372,7 @@ export const assessmentSchema = z.object({
 
 export const rejectionSchema = z.object({
   reason: z
-    .string({ required_error: 'Tell the student why', invalid_type_error: 'Tell the student why' })
+    .string({ error: 'Tell the student why' })
     .trim()
     .min(5, 'Give a short reason the student can act on')
     .max(500, 'Reason must be 500 characters or fewer'),
@@ -356,10 +380,10 @@ export const rejectionSchema = z.object({
 
 export const reportSchema = z.object({
   reason: z.enum(REPORT_REASONS, {
-    errorMap: () => ({ message: 'Choose a reason for the report' }),
+    error: 'Choose a reason for the report',
   }),
   details: z
-    .string({ required_error: 'Add a little detail', invalid_type_error: 'Add a little detail' })
+    .string({ error: 'Add a little detail' })
     .trim()
     .min(5, 'Add at least 5 characters of detail')
     .max(1000, 'Details must be 1,000 characters or fewer'),

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Mail, MapPin } from 'lucide-react';
 import { Logo } from './Logo';
+import { useAuth } from '../lib/auth';
 
 const FOOTER_LINKS = [
   { to: '/services', label: 'Repairs & prices' },
@@ -11,10 +12,14 @@ const FOOTER_LINKS = [
   { to: '/help', label: 'Help & FAQs' },
   { to: '/book', label: 'Book a repair' },
   { to: '/manage', label: 'Manage booking' },
-  { to: '/login', label: 'Sign in' },
 ];
 
 export function SiteFooter() {
+  const { user } = useAuth();
+  const accountLink = user
+    ? { to: user.role === 'admin' ? '/admin' : '/account', label: user.role === 'admin' ? 'Admin console' : 'Your account' }
+    : { to: '/login', label: 'Sign in' };
+
   return (
     <footer className="site-footer on-dark">
       <div className="container">
@@ -36,7 +41,7 @@ export function SiteFooter() {
           <nav className="site-footer__col" aria-label="Footer">
             <h2 className="site-footer__heading">Explore</h2>
             <ul className="site-footer__links">
-              {FOOTER_LINKS.map((link) => (
+              {[...FOOTER_LINKS, accountLink].map((link) => (
                 <li key={link.to}>
                   <Link to={link.to}>
                     {link.label}

@@ -157,7 +157,7 @@ export function HomePage() {
                     </textPath>
                   </text>
                 </svg>
-                <img src="/brand/reloop-mark.png" alt="" width="52" height="48" />
+                <img src="/brand/reloop-mark.webp" alt="" width="52" height="48" />
               </span>
             </figure>
             <EstimateCard />

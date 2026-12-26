@@ -404,4 +404,46 @@ describe('notifications API', () => {
     const res = await call('get', '/api/notifications');
     expect(res.status).toBe(401);
   });
+
+  it('filters alerts by type and marks only that type as read', async () => {
+    const owner = await registerUser();
+    const alert = await repositories.notifications.insert({
+      userId: owner.user.id,
+      type: 'saved_search_match',
+      title: 'Price alert',
+      body: 'A matching part is live.',
+      link: '/market/listing-1',
+      readAt: null,
+      createdAt: NOW_ISO,
+    });
+    const exchangeNotice = await repositories.notifications.insert({
+      userId: owner.user.id,
+      type: 'tradein_submitted',
+      title: 'Exchange received',
+      body: 'We received your request.',
+      link: '/account/exchanges/1',
+      readAt: null,
+      createdAt: NOW_ISO,
+    });
+
+    const list = await call('get', '/api/notifications?type=saved_search_match', {
+      user: owner,
+    });
+    expect(list.status).toBe(200);
+    expect(list.body.data.notifications.map((item) => item.id)).toEqual([alert._id]);
+
+    const readAll = await call('post', '/api/notifications/read-all', {
+      user: owner,
+      body: { type: 'saved_search_match' },
+    });
+    expect(readAll.status).toBe(200);
+    expect(readAll.body.data.updated).toBe(1);
+    expect((await repositories.notifications.findById(alert._id)).readAt).toBe(NOW_ISO);
+    expect(
+      (await repositories.notifications.findById(exchangeNotice._id)).readAt,
+    ).toBeNull();
+
+    const invalid = await call('get', '/api/notifications?type=../bad', { user: owner });
+    expect(invalid.status).toBe(422);
+  });
 });

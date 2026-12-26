@@ -17,6 +17,7 @@ import {
   assessTradeIn,
   completeTradeIn,
   getAdminTradeIn,
+  openAdminTradeIn,
   markTradeInPaid,
   rejectTradeIn,
 } from '../../lib/api-account';
@@ -76,9 +77,13 @@ function assessFieldTarget(field: string): string {
 
 export function AdminTradeInPage() {
   const { id = '' } = useParams();
+  async function loadRequestForAssessment() {
+    const request = await getAdminTradeIn(id);
+    return request.status === 'pending' ? openAdminTradeIn(id) : request;
+  }
   const resource = useResource<TradeIn>(
     `admin-trade-in|${id}`,
-    () => getAdminTradeIn(id),
+    loadRequestForAssessment,
     "We couldn't load that exchange request. Check your connection and try again.",
   );
   const request = resource.data;

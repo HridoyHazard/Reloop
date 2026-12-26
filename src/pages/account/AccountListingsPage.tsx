@@ -12,7 +12,7 @@ import { listMyListings, removeListing } from '../../lib/api-market';
 import { ApiError } from '../../lib/api';
 import type { AccountLayoutContext } from '../../lib/dashboard';
 import { formatMoney } from '../../lib/money';
-import { conditionLabel } from '../../components/parts/ConditionBadge';
+import { conditionLabel } from '../../lib/condition';
 import { useResource } from '../../lib/useResource';
 import { EmptyState } from '../../components/parts/EmptyState';
 import { ConfirmDialog } from '../../components/parts/ConfirmDialog';

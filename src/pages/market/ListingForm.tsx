@@ -10,6 +10,7 @@ import {
   Tag,
 } from 'lucide-react';
 import { listingSchema } from '../../../shared/parts-validation.js';
+import { MARKETPLACE_POSTAGE_PENCE } from '../../../shared/marketplace-pricing.js';
 import type {
   FieldError,
   Listing,
@@ -107,6 +108,10 @@ export function ListingForm({ mode, listing }: ListingFormProps) {
       previewUrl: imageUrl(imageId),
     })),
   );
+  // Photos that were already attached to a saved listing stay referenced until
+  // the edit succeeds. Deleting them on click would always fail the server's
+  // "image in use" check and leave orphaned files after the listing is saved.
+  const persistedPhotoIds = useRef(new Set(listing?.imageIds ?? []));
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -212,6 +217,7 @@ export function ListingForm({ mode, listing }: ListingFormProps) {
     setErrors((previous) => previous.filter((error) => error.field !== 'imageIds'));
     setUploadError(null);
     setSubmitError(null);
+    if (persistedPhotoIds.current.has(id)) return;
     try {
       await deleteImage(id);
     } catch {
@@ -249,6 +255,11 @@ export function ListingForm({ mode, listing }: ListingFormProps) {
     setSubmitError(null);
     try {
       const saved = isEdit && listing ? await updateListing(listing.id, input) : await createListing(input);
+      if (isEdit && listing) {
+        const keptIds = new Set(saved.imageIds ?? input.imageIds);
+        const removedIds = listing.imageIds.filter((imageId) => !keptIds.has(imageId));
+        await Promise.allSettled(removedIds.map((imageId) => deleteImage(imageId)));
+      }
       const notice = isEdit
         ? `Listing "${saved.title}" updated. Your changes are live.`
         : `Listing "${saved.title}" is live on the used parts marketplace.`;
@@ -497,7 +508,7 @@ export function ListingForm({ mode, listing }: ListingFormProps) {
                     value={form.price}
                     onChange={(event) => updateField('price', event.target.value)}
                     error={priceError}
-                    hint="Between £1 and £2,000. Buyers pay this price; tracked postage adds £3.49."
+                    hint={`Between £1 and £2,000. Buyers pay this price; tracked postage adds ${formatMoney(MARKETPLACE_POSTAGE_PENCE)}.`}
                     autoComplete="off"
                     maxLength={12}
                     required

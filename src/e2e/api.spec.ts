@@ -102,5 +102,7 @@ test.describe('API contract smoke checks', () => {
     expect(response.headers()['content-security-policy']).toContain("default-src 'self'");
     expect(response.headers()['x-frame-options']).toMatch(/^(SAMEORIGIN|DENY)$/);
     expect(response.headers()['strict-transport-security']).toBe('max-age=31536000; includeSubDomains');
+    expect(response.headers()['cache-control']).toBe('no-store');
+    expect(response.headers()['permissions-policy']).toContain('camera=()');
   });
 });

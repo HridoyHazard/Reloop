@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { AccountMenu } from './AccountMenu';
+import { useBodyScrollLock } from '../lib/useBodyScrollLock';
 
 const NAV_ITEMS = [
   { to: '/services', label: 'Repairs & prices' },
@@ -17,6 +18,25 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const toggleRef = useRef<HTMLButtonElement>(null);
+  useBodyScrollLock(open);
+
+  // Browser back/forward should never leave the mobile disclosure or its
+  // scroll lock behind. Link clicks close it in their own handlers.
+  useEffect(() => {
+    const closeMenu = () => setOpen(false);
+    window.addEventListener('popstate', closeMenu);
+    return () => window.removeEventListener('popstate', closeMenu);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+    const desktop = window.matchMedia('(min-width: 1181px)');
+    const handleChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    desktop.addEventListener('change', handleChange);
+    return () => desktop.removeEventListener('change', handleChange);
+  }, []);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -38,7 +58,7 @@ export function SiteHeader() {
   return (
     <header className={`site-header${open ? ' is-menu-open' : ''}`}>
       <div className="container site-header__inner">
-        <Logo />
+        <Logo onNavigate={() => setOpen(false)} />
 
         <nav className="primary-nav" aria-label="Primary">
           <ul className="primary-nav__list">
@@ -56,8 +76,17 @@ export function SiteHeader() {
           <NavLink to="/manage" className={`header__manage${location.pathname === '/manage' ? ' is-active' : ''}`}>
             Manage booking
           </NavLink>
-          <AccountMenu />
-          <Link to="/book" className="btn btn--primary btn--sm site-header__cta">
+          <AccountMenu
+            onNavigate={() => setOpen(false)}
+            onOpenChange={(isOpen) => {
+              if (isOpen) setOpen(false);
+            }}
+          />
+          <Link
+            to="/book"
+            className="btn btn--primary btn--sm site-header__cta"
+            onClick={() => setOpen(false)}
+          >
             Book a repair
             <ArrowRight size={17} aria-hidden="true" />
           </Link>

@@ -138,6 +138,38 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
     }
   }
 
+  /**
+   * Atomically reserves one unit of exchange stock using a compare-and-set
+   * update, so two assessors cannot approve the last unit at the same time.
+   */
+  async function reserveStock(partId) {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const part = await parts.findById(partId);
+      if (!part || part.active === false || !Number.isInteger(part.stock) || part.stock <= 0) {
+        return null;
+      }
+
+      const reserved = await parts.updateWhere(
+        { _id: part._id, active: true, stock: part.stock },
+        { stock: part.stock - 1, updatedAt: now().toISOString() },
+      );
+      if (reserved) return reserved;
+    }
+    return null;
+  }
+
+  async function releaseStock(partId) {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const part = await parts.findById(partId);
+      if (!part || !Number.isInteger(part.stock)) return;
+      const released = await parts.updateWhere(
+        { _id: part._id, stock: part.stock },
+        { stock: part.stock + 1, updatedAt: now().toISOString() },
+      );
+      if (released) return;
+    }
+  }
+
   async function withStudent(record) {
     let student = null;
     if (users) {
@@ -153,11 +185,11 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
       ...(record.history ?? []),
       { status: 'under_review', at, by: actor._id, note: 'Review started' },
     ];
-    const updated = await tradeIns.update(record._id, {
-      status: 'under_review',
-      history,
-      updatedAt: at,
-    });
+    const updated = await tradeIns.updateWhere(
+      { _id: record._id, status: 'pending' },
+      { status: 'under_review', history, updatedAt: at },
+    );
+    if (!updated) return loadRequest(record._id);
 
     await notify({
       userId: record.userId,
@@ -195,7 +227,7 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
 
     const data = parsed.data;
     const part = await parts.findOne({ slug: data.partSlug, active: true });
-    if (!part) {
+    if (!part || !Number.isInteger(part.stock) || part.stock <= 0) {
       throw new TradeInError(
         422,
         'invalid_part',
@@ -284,29 +316,31 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
 
   async function getForAdmin({ id, actor }) {
     assertAdmin(actor);
-    let record = await loadRequest(id);
-    if (record.status === 'pending') {
-      record = await transitionOpen(record, actor);
-    }
+    const record = await loadRequest(id);
     return withStudent(record);
   }
 
   async function openForAdmin({ id, actor }) {
     assertAdmin(actor);
     const record = await loadRequest(id);
-    if (record.status !== 'pending') return toPublicTradeIn(record);
+    if (record.status !== 'pending') return withStudent(record);
     const updated = await transitionOpen(record, actor);
-    return toPublicTradeIn(updated);
+    return withStudent(updated);
   }
 
   async function listAdmin({ status } = {}) {
     const filter = status ? { status } : {};
     const rows = await tradeIns.findMany(filter, { sort: { createdAt: -1 } });
-    const enriched = [];
-    for (const row of rows) {
-      enriched.push(await withStudent(row));
-    }
-    return enriched;
+    if (!users) return rows.map(toPublicTradeIn);
+
+    const userIds = [...new Set(rows.map((row) => row.userId).filter(Boolean))];
+    const studentRows =
+      userIds.length > 0 ? await users.findMany({ _id: { $in: userIds } }) : [];
+    const students = new Map(studentRows.map((user) => [user._id, studentSummary(user)]));
+    return rows.map((row) => ({
+      ...toPublicTradeIn(row),
+      student: students.get(row.userId) ?? null,
+    }));
   }
 
   async function approve({ id, actor, assessedValuePence, notes }) {
@@ -327,7 +361,7 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
       );
     }
 
-    const part = await parts.findById(record.partId);
+    const part = await reserveStock(record.partId);
     if (!part) {
       throw new TradeInError(409, 'part_unavailable', 'The target part is no longer available.');
     }
@@ -338,7 +372,10 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
       serviceFeePence: EXCHANGE_SERVICE_FEE_PENCE,
       postagePence: record.fulfilment === 'postage' ? EXCHANGE_POSTAGE_PENCE : 0,
     });
-    if (!pricing) throw new Error('Unable to calculate exchange pricing');
+    if (!pricing) {
+      await releaseStock(record.partId);
+      throw new Error('Unable to calculate exchange pricing');
+    }
 
     const at = now().toISOString();
     const settled = pricing.payablePence === 0;
@@ -357,14 +394,25 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
       { status: 'approved', at, by: actor._id, note: 'Trade-in value approved' },
     ];
 
-    const updated = await tradeIns.update(record._id, {
-      status: 'approved',
-      valuation,
-      pricing,
-      payment,
-      history,
-      updatedAt: at,
-    });
+    const updated = await tradeIns.updateWhere(
+      { _id: record._id, status: 'under_review' },
+      {
+        status: 'approved',
+        valuation,
+        pricing,
+        payment,
+        history,
+        updatedAt: at,
+      },
+    );
+    if (!updated) {
+      await releaseStock(record.partId);
+      throw new TradeInError(
+        409,
+        'invalid_transition',
+        'Only an exchange request under review can be approved.',
+      );
+    }
 
     await notify({
       userId: record.userId,
@@ -417,12 +465,17 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
       { status: 'rejected', at, by: actor._id, note: cleanReason },
     ];
 
-    const updated = await tradeIns.update(record._id, {
-      status: 'rejected',
-      valuation,
-      history,
-      updatedAt: at,
-    });
+    const updated = await tradeIns.updateWhere(
+      { _id: record._id, status: 'under_review' },
+      { status: 'rejected', valuation, history, updatedAt: at },
+    );
+    if (!updated) {
+      throw new TradeInError(
+        409,
+        'invalid_transition',
+        'Only an exchange request under review can be rejected.',
+      );
+    }
 
     await notify({
       userId: record.userId,
@@ -466,11 +519,17 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
       ...(record.history ?? []),
       { status: 'completed', at, by: actor._id, note: 'Handover completed' },
     ];
-    const updated = await tradeIns.update(record._id, {
-      status: 'completed',
-      history,
-      updatedAt: at,
-    });
+    const updated = await tradeIns.updateWhere(
+      { _id: record._id, status: 'approved', 'payment.status': 'paid' },
+      { status: 'completed', history, updatedAt: at },
+    );
+    if (!updated) {
+      throw new TradeInError(
+        409,
+        'invalid_transition',
+        'Only an approved, paid exchange request can be completed.',
+      );
+    }
 
     await notify({
       userId: record.userId,
@@ -511,7 +570,19 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
       sessionId: sessionId ?? null,
       paidAt: at,
     };
-    const updated = await tradeIns.update(record._id, { payment, updatedAt: at });
+    const updated = await tradeIns.updateWhere(
+      { _id: record._id, status: 'approved', 'payment.status': { $ne: 'paid' } },
+      { payment, updatedAt: at },
+    );
+    if (!updated) {
+      const latest = await loadRequest(record._id);
+      if (latest.payment?.status === 'paid') return toPublicTradeIn(latest);
+      throw new TradeInError(
+        409,
+        'invalid_transition',
+        'Only an approved exchange request can take a payment.',
+      );
+    }
 
     if (payments) {
       await payments.insert({
@@ -548,6 +619,26 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
     return toPublicTradeIn(updated);
   }
 
+  /**
+   * Clears a pending card session after Stripe expires it. The session id
+   * check prevents an old expired event from clearing a newer retry session.
+   */
+  async function resetPendingPayment({ id, sessionId = null }) {
+    const filter = {
+      _id: id,
+      status: 'approved',
+      'payment.status': 'pending',
+    };
+    if (sessionId) filter['payment.sessionId'] = sessionId;
+
+    const at = now().toISOString();
+    const updated = await tradeIns.updateWhere(filter, {
+      payment: { status: 'unpaid', provider: null, sessionId: null, paidAt: null },
+      updatedAt: at,
+    });
+    return updated ? toPublicTradeIn(updated) : null;
+  }
+
   async function cancel({ id, userId }) {
     const record = await loadRequest(id);
     if (record.userId !== userId) throw notFound();
@@ -573,6 +664,7 @@ export function createTradeInService({ repositories, now = () => new Date() }) {
     reject,
     complete,
     markPaid,
+    resetPendingPayment,
     cancel,
   };
 }

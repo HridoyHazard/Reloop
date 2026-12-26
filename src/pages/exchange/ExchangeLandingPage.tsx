@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Truck,
 } from 'lucide-react';
+import { EXCHANGE_POSTAGE_PENCE } from '../../../shared/parts-pricing.js';
 import type { Part, PartCategory, PartCondition } from '../../types';
 import { listParts } from '../../lib/api-exchange';
 import { buildExchangePricing, estimateOldPart } from '../../lib/exchange';
@@ -49,7 +50,7 @@ const STEPS = [
   },
   {
     title: 'Pay only the difference',
-    text: 'Drop the old part at the studio or send it by tracked postage for £3.49. Once approved, pay the difference.',
+    text: `Drop the old part at the studio or send it by tracked postage for ${formatMoney(EXCHANGE_POSTAGE_PENCE)}. Once approved, pay the difference.`,
   },
 ];
 
@@ -225,7 +226,7 @@ export function ExchangeLandingPage() {
                 </li>
                 <li className="mp-row">
                   <Check size={17} aria-hidden="true" />
-                  Flat £3.49 tracked postage, or free studio collection
+                  Flat {formatMoney(EXCHANGE_POSTAGE_PENCE)} tracked postage, or free studio collection
                 </li>
                 <li className="mp-row">
                   <Check size={17} aria-hidden="true" />

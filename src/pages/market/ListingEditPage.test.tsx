@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ListingEditPage } from './ListingEditPage';
-import { listMyListings, updateListing } from '../../lib/api-market';
+import { deleteImage, listMyListings, updateListing } from '../../lib/api-market';
 import { makeListing } from './test-fixtures';
 
 vi.mock('../../lib/api-market', () => ({
@@ -19,6 +19,7 @@ vi.mock('../../lib/api-market', () => ({
 
 const mockedListMyListings = vi.mocked(listMyListings);
 const mockedUpdateListing = vi.mocked(updateListing);
+const mockedDeleteImage = vi.mocked(deleteImage);
 
 function DetailProbe() {
   const location = useLocation();
@@ -154,5 +155,32 @@ describe('ListingEditPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Try again/i }));
     expect(await screen.findByRole('heading', { name: 'Edit your listing.' })).toBeInTheDocument();
     expect(mockedListMyListings).toHaveBeenCalledTimes(2);
+  });
+
+  it('defers deleting a removed saved photo until the edit succeeds', async () => {
+    mockedListMyListings.mockResolvedValue([
+      makeListing({ imageIds: ['img-1', 'img-2'] }),
+    ]);
+    mockedUpdateListing.mockResolvedValue(makeListing({ imageIds: ['img-1'] }));
+    mockedDeleteImage.mockResolvedValue(undefined);
+    renderEdit();
+
+    expect(await screen.findByRole('heading', { name: 'Edit your listing.' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Listing photo 2' }));
+    expect(mockedDeleteImage).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() =>
+      expect(mockedUpdateListing).toHaveBeenCalledWith(
+        'l-1',
+        expect.objectContaining({ imageIds: ['img-1'] }),
+      ),
+    );
+    await waitFor(() => expect(mockedDeleteImage).toHaveBeenCalledWith('img-2'));
+    expect(mockedDeleteImage).not.toHaveBeenCalledWith('img-1');
   });
 });

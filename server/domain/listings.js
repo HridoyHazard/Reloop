@@ -108,8 +108,7 @@ function sortedUnique(values) {
 export function createListingService({ repositories, now = () => new Date() }) {
   const { listings, images, users, reports, notifications, auditLog } = repositories;
 
-  async function sellerSummary(sellerId) {
-    const user = await users.findById(sellerId);
+  function sellerFromUser(sellerId, user) {
     return {
       id: sellerId,
       displayName: user?.displayName ?? 'ReLoop seller',
@@ -118,8 +117,24 @@ export function createListingService({ repositories, now = () => new Date() }) {
     };
   }
 
+  async function sellerSummary(sellerId) {
+    const user = await users.findById(sellerId);
+    return sellerFromUser(sellerId, user);
+  }
+
   async function withSeller(record) {
     return { ...toPublicListing(record), seller: await sellerSummary(record.sellerId) };
+  }
+
+  async function withSellers(records) {
+    const sellerIds = [...new Set(records.map((record) => record.sellerId).filter(Boolean))];
+    const rows =
+      sellerIds.length > 0 ? await users.findMany({ _id: { $in: sellerIds } }) : [];
+    const sellers = new Map(rows.map((user) => [user._id, user]));
+    return records.map((record) => ({
+      ...toPublicListing(record),
+      seller: sellerFromUser(record.sellerId, sellers.get(record.sellerId)),
+    }));
   }
 
   async function notifySeller({ userId, type, title, body, link, at }) {
@@ -298,7 +313,7 @@ export function createListingService({ repositories, now = () => new Date() }) {
       skip: (data.page - 1) * MARKET_PER_PAGE,
       limit: MARKET_PER_PAGE,
     });
-    const enriched = await Promise.all(rows.map(withSeller));
+    const enriched = await withSellers(rows);
 
     return {
       listings: enriched,
@@ -354,23 +369,43 @@ export function createListingService({ repositories, now = () => new Date() }) {
   }
 
   async function reportWithContext(record) {
-    const listing = await listings.findById(record.targetId);
-    const reporter = await users.findById(record.reporterId);
-    return {
-      ...toPublicReport(record),
-      target: listing
-        ? {
-            id: listing._id,
-            title: listing.title,
-            sellerId: listing.sellerId,
-            status: listing.status,
-            pricePence: listing.pricePence,
-          }
-        : null,
-      reporter: reporter
-        ? { id: reporter._id, displayName: reporter.displayName, email: reporter.email }
-        : null,
-    };
+    const [enriched] = await reportsWithContext([record]);
+    return enriched;
+  }
+
+  async function reportsWithContext(records) {
+    const listingIds = [...new Set(records.map((record) => record.targetId).filter(Boolean))];
+    const reporterIds = [...new Set(records.map((record) => record.reporterId).filter(Boolean))];
+    const [listingRows, reporterRows] = await Promise.all([
+      listingIds.length > 0
+        ? listings.findMany({ _id: { $in: listingIds } })
+        : Promise.resolve([]),
+      reporterIds.length > 0
+        ? users.findMany({ _id: { $in: reporterIds } })
+        : Promise.resolve([]),
+    ]);
+    const listingsById = new Map(listingRows.map((listing) => [listing._id, listing]));
+    const reportersById = new Map(reporterRows.map((reporter) => [reporter._id, reporter]));
+
+    return records.map((record) => {
+      const listing = listingsById.get(record.targetId);
+      const reporter = reportersById.get(record.reporterId);
+      return {
+        ...toPublicReport(record),
+        target: listing
+          ? {
+              id: listing._id,
+              title: listing.title,
+              sellerId: listing.sellerId,
+              status: listing.status,
+              pricePence: listing.pricePence,
+            }
+          : null,
+        reporter: reporter
+          ? { id: reporter._id, displayName: reporter.displayName, email: reporter.email }
+          : null,
+      };
+    });
   }
 
   async function listReports({ actor, status } = {}) {
@@ -378,7 +413,7 @@ export function createListingService({ repositories, now = () => new Date() }) {
     const filter = {};
     if (status && REPORT_STATUSES.includes(status)) filter.status = status;
     const rows = await reports.findMany(filter, { sort: { createdAt: -1 } });
-    return Promise.all(rows.map(reportWithContext));
+    return reportsWithContext(rows);
   }
 
   async function resolveReport({ id, actor, input }) {
@@ -427,7 +462,7 @@ export function createListingService({ repositories, now = () => new Date() }) {
     const filter = {};
     if (status && LISTING_STATUSES.includes(status)) filter.status = status;
     const rows = await listings.findMany(filter, { sort: { createdAt: -1 } });
-    return Promise.all(rows.map(withSeller));
+    return withSellers(rows);
   }
 
   async function adminRemove({ id, actor, reason }) {

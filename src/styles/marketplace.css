@@ -9,14 +9,6 @@
   --mp-gap: clamp(1rem, 2vw, 1.5rem);
 }
 
-/* Temporary route placeholder ---------------------------------------------- */
-.placeholder-page {
-  display: grid;
-  justify-items: start;
-  gap: 1rem;
-  max-width: 44rem;
-}
-
 /* Shared notice / inline alert --------------------------------------------- */
 .mp-notice {
   display: flex;
@@ -299,6 +291,23 @@
 }
 
 .mp-hero__card .eyebrow--lime {
+  color: var(--lime);
+}
+
+.mp-hero__card .mp-hero__facts {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 0;
+  color: rgba(252, 250, 245, 0.88);
+}
+
+.mp-hero__card .mp-hero__facts li {
+  align-items: flex-start;
+  line-height: 1.45;
+}
+
+.mp-hero__card .mp-hero__facts svg {
+  margin-top: 0.15rem;
   color: var(--lime);
 }
 
@@ -2220,6 +2229,24 @@ p.mp-prose {
 .saved-search-panel__empty svg {
   flex: none;
   margin-top: 0.2rem;
+}
+
+.saved-search-panel__quiet {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.saved-search-panel__quiet svg {
+  flex: none;
+  margin-top: 0.18rem;
+  color: var(--teal-deep);
 }
 
 .saved-search-panel__read-all {

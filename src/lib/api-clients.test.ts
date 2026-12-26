@@ -233,6 +233,8 @@ describe('account and admin API client', () => {
 
     mockFetch({ notifications: [{ id: 'n-1' }] });
     expect(await accountApi.listNotifications()).toEqual([{ id: 'n-1' }]);
+    mockFetch({ notifications: [{ id: 'n-2' }] });
+    expect(await accountApi.listNotifications('saved_search_match')).toEqual([{ id: 'n-2' }]);
 
     fetchMock = mockFetch({ notification: { id: 'n-1', readAt: 'now' } });
     expect(await accountApi.markNotificationRead('n-1')).toEqual({ id: 'n-1', readAt: 'now' });
@@ -241,6 +243,10 @@ describe('account and admin API client', () => {
     fetchMock = mockFetch({ updated: 2 });
     expect(await accountApi.markAllNotificationsRead()).toBe(2);
     expect(calledUrl(fetchMock)).toBe('/api/notifications/read-all');
+    fetchMock = mockFetch({ updated: 1 });
+    expect(await accountApi.markAllNotificationsRead('saved_search_match')).toBe(1);
+    const options = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined;
+    expect(options?.body).toBe(JSON.stringify({ type: 'saved_search_match' }));
   });
 
   it('handles admin trade-ins, listings, reports, orders, audit and users', async () => {
@@ -255,6 +261,13 @@ describe('account and admin API client', () => {
     fetchMock = mockFetch({ request: { id: 't-1' } });
     expect(await accountApi.getAdminTradeIn('t-1')).toEqual({ id: 't-1' });
     expect(calledUrl(fetchMock)).toBe('/api/admin/trade-ins/t-1');
+
+    fetchMock = mockFetch({ request: { id: 't-1', status: 'under_review' } });
+    expect(await accountApi.openAdminTradeIn('t-1')).toEqual({
+      id: 't-1',
+      status: 'under_review',
+    });
+    expect(calledUrl(fetchMock)).toBe('/api/admin/trade-ins/t-1/open');
 
     fetchMock = mockFetch({ request: { id: 't-1', status: 'approved' } });
     expect(

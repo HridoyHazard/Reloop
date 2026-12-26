@@ -1,16 +1,5 @@
 import type { PartCondition, StockCondition } from '../../types';
-
-const PART_LABELS: Record<PartCondition, string> = {
-  'like-new': 'Like New',
-  good: 'Good',
-  fair: 'Fair',
-  'for-parts': 'For Parts / Repair',
-};
-
-const STOCK_LABELS: Record<StockCondition, string> = {
-  new: 'New',
-  refurbished: 'Refurbished',
-};
+import { conditionLabel } from '../../lib/condition';
 
 const CLASS_NAMES: Record<PartCondition | StockCondition, string> = {
   'like-new': 'mp-badge--like-new',
@@ -20,14 +9,6 @@ const CLASS_NAMES: Record<PartCondition | StockCondition, string> = {
   new: 'mp-badge--success',
   refurbished: 'mp-badge--info',
 };
-
-export function conditionLabel(condition: PartCondition | StockCondition): string {
-  return (
-    PART_LABELS[condition as PartCondition] ??
-    STOCK_LABELS[condition as StockCondition] ??
-    condition
-  );
-}
 
 interface ConditionBadgeProps {
   condition: PartCondition | StockCondition;

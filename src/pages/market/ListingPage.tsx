@@ -13,7 +13,10 @@ import {
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
-import { calculateOrderTotal } from '../../../shared/marketplace-pricing.js';
+import {
+  MARKETPLACE_POSTAGE_PENCE,
+  calculateOrderTotal,
+} from '../../../shared/marketplace-pricing.js';
 import { orderCreateSchema, reportSchema } from '../../../shared/parts-validation.js';
 import type { FieldError, FulfilmentMethod, Listing, Order } from '../../types';
 import { getListing, reportListing } from '../../lib/api-market';
@@ -769,7 +772,9 @@ export function ListingPage() {
                           <strong>Tracked UK postage</strong>
                           <small>Flat rate, sent to your delivery address</small>
                         </span>
-                        <span className="mp-price mp-price--sm">£3.49</span>
+                        <span className="mp-price mp-price--sm">
+                          {formatMoney(MARKETPLACE_POSTAGE_PENCE)}
+                        </span>
                       </label>
                     </fieldset>
 
@@ -802,7 +807,9 @@ export function ListingPage() {
                     <div className="buy-panel__total">
                       <span>
                         Total · {fulfilmentLabel(fulfilment)}
-                        {fulfilment === 'postage' ? ' (+ £3.49)' : ''}
+                        {fulfilment === 'postage'
+                          ? ` (+ ${formatMoney(MARKETPLACE_POSTAGE_PENCE)})`
+                          : ''}
                       </span>
                       <strong>{formatMoney(totalPence)}</strong>
                     </div>

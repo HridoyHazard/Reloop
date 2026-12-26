@@ -58,7 +58,7 @@ check"** and told to bring their student ID to handover.
 - **Frontend:** Vite, React 19, TypeScript, React Router, Lucide icons, custom
   CSS with design tokens (no CSS framework), self-hosted Fraunces + Manrope via
   `@fontsource-variable`.
-- **Backend:** Express 5, Zod 3 validation, Helmet (CSP and security headers),
+- **Backend:** Express 5, Zod 4 validation, Helmet (CSP and security headers),
   `express-rate-limit`, MongoDB 7 behind a small store adapter (with an
   in-memory adapter for tests), `multer` + `image-size` for validated photo
   uploads, `@node-rs/argon2` for password hashing and `stripe` (test mode).
@@ -76,7 +76,7 @@ check"** and told to bring their student ID to handover.
 
 ## Getting started
 
-Requires Node.js 20 or newer (developed on Node 26) and npm.
+Requires Node.js 22.22 or newer (developed on Node 24/26) and npm.
 
 ```bash
 npm install
@@ -108,7 +108,7 @@ Open <http://localhost:8787> after `npm start` (or <http://localhost:5173> durin
 | `SECURE_COOKIES` | `false` | Set `true` behind HTTPS (also inferred from an `https://` base URL) |
 | `TRUST_PROXY` | unset | Set to `1` behind one reverse proxy so rate limits see real IPs |
 | `UPLOAD_DIR` | `server/uploads` | Directory for original uploaded photos (git-ignored, back up separately) |
-| `POSTAGE_PENCE` | `349` | Flat tracked postage in integer pence for orders and postal exchange |
+| `POSTAGE_PENCE` | `349` | Flat tracked postage in integer pence for orders and postal exchange. Vite also injects it into client totals at build time, so rebuild after changing it |
 | `STRIPE_SECRET_KEY` | unset | Enables Stripe test-mode Checkout; empty uses recorded-payment mode |
 | `STRIPE_WEBHOOK_SECRET` | unset | Verifies `POST /api/stripe/webhook` signatures |
 | `MONGODB_TEST_URI` | unset | Runs the MongoDB store contract tests (skipped when unset) |

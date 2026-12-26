@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronLeft, ChevronRight, ImageOff, X, ZoomIn } from 'lucide-react';
+import { useBodyScrollLock } from '../../lib/useBodyScrollLock';
 
 export interface GalleryImage {
   id: string;
@@ -21,6 +22,7 @@ export function PhotoGallery({ images, title }: PhotoGalleryProps) {
   const zoomButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  useBodyScrollLock(zoomOpen);
 
   const safeIndex = images.length > 0 ? Math.min(activeIndex, images.length - 1) : 0;
   const activeImage = images[safeIndex];
@@ -29,9 +31,10 @@ export function PhotoGallery({ images, title }: PhotoGalleryProps) {
 
   useEffect(() => {
     if (!zoomOpen) return;
+    const opener = zoomButtonRef.current;
     closeButtonRef.current?.focus();
     return () => {
-      zoomButtonRef.current?.focus();
+      opener?.focus();
     };
   }, [zoomOpen]);
 
@@ -159,6 +162,9 @@ export function PhotoGallery({ images, title }: PhotoGalleryProps) {
           aria-modal="true"
           aria-label={`Enlarged photo: ${title}`}
           onKeyDown={handleDialogKeyDown}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setZoomOpen(false);
+          }}
         >
           <div className="photo-zoom__inner">
             <div className="photo-zoom__bar">

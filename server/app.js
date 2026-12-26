@@ -114,6 +114,20 @@ export function createApp({
     });
 
   app.disable('x-powered-by');
+  // API responses can contain account, order and booking details. Keep them
+  // out of browser and intermediary caches unless a route explicitly overrides
+  // this (the image route sets its own public/private policy).
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+  app.use((_req, res, next) => {
+    res.setHeader(
+      'Permissions-Policy',
+      'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    );
+    next();
+  });
   // Set TRUST_PROXY (e.g. 1) when deployed behind a reverse proxy, so rate limits see real client IPs.
   const trustProxy = process.env.TRUST_PROXY?.trim();
   if (trustProxy) {
@@ -410,9 +424,24 @@ export function createApp({
   });
 
   if (staticDir && fs.existsSync(path.join(staticDir, 'index.html'))) {
-    app.use(express.static(staticDir, { index: false, maxAge: '1h' }));
+    app.use(
+      express.static(staticDir, {
+        index: false,
+        etag: true,
+        setHeaders(res, filePath) {
+          const relative = path.relative(staticDir, filePath).replace(/\\/g, '/');
+          res.setHeader(
+            'Cache-Control',
+            relative.startsWith('assets/')
+              ? 'public, max-age=31536000, immutable'
+              : 'public, max-age=86400',
+          );
+        },
+      }),
+    );
     app.use((req, res, next) => {
       if (req.method === 'GET' && !req.path.startsWith('/api')) {
+        res.setHeader('Cache-Control', 'no-cache');
         return res.sendFile(path.join(staticDir, 'index.html'));
       }
       return next();

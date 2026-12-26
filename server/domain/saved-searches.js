@@ -114,26 +114,33 @@ export async function notifyMatchingSavedSearches({ repositories, listing, at })
   if (!listingId) return [];
 
   const searches = await savedSearches.findMany({});
-  const seenUsers = new Set();
-  const created = [];
+  const link = `/market/${listingId}`;
+  const candidates = new Map();
 
   for (const search of searches) {
     if (!search?.userId || search.userId === listing.sellerId) continue;
-    if (seenUsers.has(search.userId)) continue;
+    if (candidates.has(search.userId)) continue;
     if (!savedSearchMatchesListing(search.filters, listing)) continue;
+    candidates.set(search.userId, describeSavedSearch(search.filters));
+  }
 
-    seenUsers.add(search.userId);
-    const link = `/market/${listingId}`;
-    const existing = await notifications.findOne({
-      userId: search.userId,
-      type: 'saved_search_match',
-      link,
-    });
-    if (existing) continue;
+  if (candidates.size === 0) return [];
 
-    const summary = describeSavedSearch(search.filters);
-    const inserted = await notifications.insert({
-      userId: search.userId,
+  // One query and one batched insert replace an N+1 lookup/insert loop when a
+  // popular new listing matches many saved searches.
+  const userIds = [...candidates.keys()];
+  const existing = await notifications.findMany({
+    userId: { $in: userIds },
+    type: 'saved_search_match',
+    link,
+  });
+  const alreadyNotified = new Set(existing.map((notification) => notification.userId));
+
+  const pending = [];
+  for (const [userId, summary] of candidates) {
+    if (alreadyNotified.has(userId)) continue;
+    pending.push({
+      userId,
       type: 'saved_search_match',
       title: 'A new part matches your saved search',
       body: `"${listing.title}" (${formatGBP(listing.pricePence)}) matches your saved search "${summary}" and is now live on the used parts marketplace.`,
@@ -141,8 +148,8 @@ export async function notifyMatchingSavedSearches({ repositories, listing, at })
       readAt: null,
       createdAt: at,
     });
-    created.push(inserted);
   }
 
-  return created;
+  if (pending.length === 0) return [];
+  return notifications.insertMany(pending);
 }

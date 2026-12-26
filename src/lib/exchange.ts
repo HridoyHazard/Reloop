@@ -134,7 +134,7 @@ export function estimateOldPart(input: {
 
 /**
  * Builds a preview breakdown with the shared exchange pricing rules.
- * Collection has no postage; tracked postage is the flat £3.49.
+ * Collection has no postage; tracked postage uses the configured flat rate.
  */
 export function buildExchangePricing(input: {
   partPricePence: number;

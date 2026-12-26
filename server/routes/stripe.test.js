@@ -146,6 +146,46 @@ async function createStripeOrder(app) {
   return { seller, buyer, listing, order: res.body.data.order };
 }
 
+async function insertApprovedTradeIn(repositories, overrides = {}) {
+  return repositories.tradeIns.insert({
+    reference: 'EX-BBBBBBBB',
+    userId: 'user-tradein',
+    partId: 'part-1',
+    partSlug: 'iphone-13-oled-display',
+    oldPart: {
+      category: 'phone',
+      brand: 'Apple',
+      model: 'iPhone 11',
+      condition: 'good',
+      ageMonths: 18,
+      specs: '',
+      defects: 'Small scratch',
+    },
+    imageIds: [],
+    contact: { name: 'Ada Lovelace', email: 'ada@ucl.ac.uk', phone: '+44 7700 900123' },
+    fulfilment: 'collection',
+    address: null,
+    estimatePence: 5200,
+    valuation: null,
+    pricing: {
+      partPricePence: 12900,
+      tradeInValuePence: 5000,
+      appliedCreditPence: 5000,
+      unusedCreditPence: 0,
+      serviceFeePence: 0,
+      postagePence: 0,
+      payablePence: 7900,
+      currency: 'GBP',
+    },
+    status: 'approved',
+    payment: { status: 'pending', provider: 'stripe', sessionId: 'cs_tradein', paidAt: null },
+    history: [],
+    createdAt: NOW_ISO,
+    updatedAt: NOW_ISO,
+    ...overrides,
+  });
+}
+
 function postWebhook(app, event, signature = 'sig_test') {
   const req = request(app).post('/api/stripe/webhook').set('Content-Type', 'application/json');
   if (signature !== null) req.set('Stripe-Signature', signature);
@@ -173,6 +213,8 @@ describe('POST /api/stripe/webhook', () => {
         object: {
           id: 'cs_test_fake',
           payment_intent: 'pi_123',
+          amount_total: order.amount.totalPence,
+          currency: 'gbp',
           metadata: {
             subjectType: 'order',
             subjectId: order.id,
@@ -234,6 +276,8 @@ describe('POST /api/stripe/webhook', () => {
         object: {
           id: 'cs_test_fake',
           payment_intent: 'pi_123',
+          amount_total: order.amount.totalPence,
+          currency: 'gbp',
           metadata: { subjectType: 'order', subjectId: order.id, reference: order.reference },
         },
       },
@@ -349,6 +393,8 @@ describe('POST /api/stripe/webhook', () => {
         object: {
           id: 'cs_tradein',
           payment_intent: 'pi_tradein',
+          amount_total: requestDoc.pricing.payablePence,
+          currency: 'gbp',
           metadata: {
             subjectType: 'tradeIn',
             subjectId: requestDoc._id,
@@ -374,6 +420,85 @@ describe('POST /api/stripe/webhook', () => {
       },
     });
     expect(await repositories.notifications.count({ userId: user.user.id, type: 'tradein_paid' })).toBe(1);
+  });
+
+  it('does not apply unpaid or amount-mismatched exchange payments', async () => {
+    const { app, repositories, fakeStripe } = makeApp();
+    const requestDoc = await insertApprovedTradeIn(repositories);
+
+    const unpaidEvent = {
+      id: 'evt_tradein_unpaid',
+      type: 'checkout.session.completed',
+      data: {
+        object: {
+          id: 'cs_tradein',
+          amount_total: requestDoc.pricing.payablePence,
+          currency: 'gbp',
+          payment_status: 'unpaid',
+          metadata: { subjectType: 'tradeIn', subjectId: requestDoc._id },
+        },
+      },
+    };
+    fakeStripe.webhooks.constructEvent.mockReturnValueOnce(unpaidEvent);
+    const unpaid = await postWebhook(app, unpaidEvent);
+    expect(unpaid.status).toBe(200);
+    expect(unpaid.body.data.handled).toBe(false);
+
+    const mismatchEvent = {
+      id: 'evt_tradein_mismatch',
+      type: 'checkout.session.completed',
+      data: {
+        object: {
+          id: 'cs_tradein',
+          amount_total: 100,
+          currency: 'gbp',
+          payment_status: 'paid',
+          metadata: { subjectType: 'tradeIn', subjectId: requestDoc._id },
+        },
+      },
+    };
+    fakeStripe.webhooks.constructEvent.mockReturnValueOnce(mismatchEvent);
+    const mismatch = await postWebhook(app, mismatchEvent);
+    expect(mismatch.status).toBe(200);
+    expect(mismatch.body.data.handled).toBe(false);
+
+    const stored = await repositories.tradeIns.findById(requestDoc._id);
+    expect(stored.payment.status).toBe('pending');
+    expect(await repositories.payments.count({ subjectId: requestDoc._id })).toBe(0);
+    expect(
+      await repositories.notifications.count({
+        userId: requestDoc.userId,
+        type: 'tradein_paid',
+      }),
+    ).toBe(0);
+  });
+
+  it('releases an expired exchange checkout so the student can retry payment', async () => {
+    const { app, repositories, fakeStripe } = makeApp();
+    const requestDoc = await insertApprovedTradeIn(repositories);
+    const event = {
+      id: 'evt_tradein_expired',
+      type: 'checkout.session.expired',
+      data: {
+        object: {
+          id: 'cs_tradein',
+          metadata: { subjectType: 'tradeIn', subjectId: requestDoc._id },
+        },
+      },
+    };
+    fakeStripe.webhooks.constructEvent.mockReturnValueOnce(event);
+
+    const res = await postWebhook(app, event);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.handled).toBe(true);
+    const stored = await repositories.tradeIns.findById(requestDoc._id);
+    expect(stored.payment).toEqual({
+      status: 'unpaid',
+      provider: null,
+      sessionId: null,
+      paidAt: null,
+    });
   });
 });
 

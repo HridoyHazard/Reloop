@@ -3,6 +3,8 @@
  * All stored amounts are integer pence; display uses GBP.
  */
 
+const POUND_NUMBER = new Intl.NumberFormat('en-GB');
+
 export function formatMoney(pence: number): string {
   const rounded = Math.round(Number.isFinite(pence) ? pence : 0);
   const sign = rounded < 0 ? '-' : '';
@@ -11,7 +13,7 @@ export function formatMoney(pence: number): string {
   const remainder = absolute % 100;
   const hasPence = remainder !== 0;
   const fraction = hasPence ? `.${String(remainder).padStart(2, '0')}` : '';
-  return `${sign}£${pounds.toLocaleString('en-GB')}${fraction}`;
+  return `${sign}£${POUND_NUMBER.format(pounds)}${fraction}`;
 }
 
 /**

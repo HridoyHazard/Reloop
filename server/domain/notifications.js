@@ -29,9 +29,11 @@ export function toPublicNotification(record) {
 export function createNotificationService({ repositories, now = () => new Date() }) {
   const { notifications } = repositories;
 
-  async function listForUser({ userId }) {
+  async function listForUser({ userId, type = null }) {
+    const filter = { userId };
+    if (type) filter.type = type;
     const rows = await notifications.findMany(
-      { userId },
+      filter,
       { sort: { createdAt: -1 }, limit: 100 },
     );
     return rows.map(toPublicNotification);
@@ -50,14 +52,17 @@ export function createNotificationService({ repositories, now = () => new Date()
     return toPublicNotification(updated);
   }
 
-  async function markAllRead({ userId }) {
-    const unread = await notifications.findMany({ userId, readAt: null });
-    if (unread.length === 0) return 0;
-
+  async function markAllRead({ userId, type = null }) {
     const at = now().toISOString();
-    for (const record of unread) {
-      await notifications.update(record._id, { readAt: at });
+    const filter = { userId, readAt: null };
+    if (type) filter.type = type;
+
+    if (typeof notifications.updateMany === 'function') {
+      return notifications.updateMany(filter, { readAt: at });
     }
+
+    const unread = await notifications.findMany(filter);
+    for (const record of unread) await notifications.update(record._id, { readAt: at });
     return unread.length;
   }
 

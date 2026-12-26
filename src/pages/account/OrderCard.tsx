@@ -26,7 +26,7 @@ import {
   payoutStatusLabel,
   payoutStatusTone,
 } from '../../lib/orders';
-import { ConditionBadge, conditionLabel } from '../../components/parts/ConditionBadge';
+import { ConditionBadge } from '../../components/parts/ConditionBadge';
 import { StatusTimeline, type TimelineEntry } from '../../components/parts/StatusTimeline';
 import { ConfirmDialog } from '../../components/parts/ConfirmDialog';
 
@@ -250,7 +250,6 @@ export function OrderCard({ order, role, onUpdated, onReload }: OrderCardProps) 
             <dd>
               {order.item.title}{' '}
               <ConditionBadge condition={order.item.condition} />
-              <span className="visually-hidden">{conditionLabel(order.item.condition)}</span>
             </dd>
           </div>
           <div className="mp-definition__row">

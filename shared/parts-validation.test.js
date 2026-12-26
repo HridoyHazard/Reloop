@@ -110,6 +110,15 @@ describe('trade-in schema', () => {
     const oldPart = { ...validTradeIn.oldPart, ageMonths: 500 };
     expect(tradeInSchema.safeParse({ ...validTradeIn, oldPart }).success).toBe(false);
   });
+
+  it('requires a contact phone with a plausible number of digits', () => {
+    for (const phone of ['-------', '1234567890123456']) {
+      const contact = { ...validTradeIn.contact, phone };
+      const result = tradeInSchema.safeParse({ ...validTradeIn, contact });
+      expect(result.success).toBe(false);
+      expect(result.error.issues.some((issue) => issue.path.includes('phone'))).toBe(true);
+    }
+  });
 });
 
 describe('order schema', () => {

@@ -23,6 +23,7 @@ import {
   listAdminUsers,
   markAdminOrderPaid,
   markTradeInPaid,
+  openAdminTradeIn,
   rejectTradeIn,
   removeAdminListing,
   resolveAdminReport,
@@ -43,6 +44,7 @@ vi.mock('../../lib/api-account', () => ({
   markAllNotificationsRead: vi.fn(),
   listAdminTradeIns: vi.fn(),
   getAdminTradeIn: vi.fn(),
+  openAdminTradeIn: vi.fn(),
   assessTradeIn: vi.fn(),
   rejectTradeIn: vi.fn(),
   completeTradeIn: vi.fn(),
@@ -62,6 +64,7 @@ vi.mock('../../lib/api-account', () => ({
 
 const mockedListAdminTradeIns = vi.mocked(listAdminTradeIns);
 const mockedGetAdminTradeIn = vi.mocked(getAdminTradeIn);
+const mockedOpenAdminTradeIn = vi.mocked(openAdminTradeIn);
 const mockedAssessTradeIn = vi.mocked(assessTradeIn);
 const mockedRejectTradeIn = vi.mocked(rejectTradeIn);
 const mockedMarkTradeInPaid = vi.mocked(markTradeInPaid);
@@ -220,6 +223,29 @@ describe('AdminTradeInsPage', () => {
 });
 
 describe('AdminTradeInPage', () => {
+  it('moves a pending request into review through the explicit open action', async () => {
+    const pending = makeAdminTradeIn({
+      status: 'pending',
+      history: [
+        {
+          status: 'pending',
+          at: '2026-12-20T12:00:00.000Z',
+          by: 'u-student',
+          note: 'Request submitted',
+        },
+      ],
+    });
+    const opened = makeAdminTradeIn();
+    mockedGetAdminTradeIn.mockResolvedValue(pending);
+    mockedOpenAdminTradeIn.mockResolvedValue(opened);
+
+    renderAdmin('/admin/trade-ins/t-1');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'EX-1234ABCD' })).toBeInTheDocument();
+    await waitFor(() => expect(mockedOpenAdminTradeIn).toHaveBeenCalledWith('t-1'));
+    expect(screen.getByRole('heading', { name: 'Assess trade-in value' })).toBeInTheDocument();
+  });
+
   it('assesses, records payment and completes an exchange request', async () => {
     const underReview = makeAdminTradeIn();
     const approved = makeAdminTradeIn({

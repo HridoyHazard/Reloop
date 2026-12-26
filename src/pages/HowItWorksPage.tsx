@@ -68,7 +68,7 @@ export function HowItWorksPage() {
           </div>
           <div className="process-seal" aria-hidden="true">
             <span className="process-seal__ring" />
-            <img src="/brand/reloop-mark.png" alt="" width="148" height="137" />
+            <img src="/brand/reloop-mark.webp" alt="" width="148" height="137" decoding="async" />
             <span className="process-seal__label">Quote first. Work second.</span>
           </div>
         </div>

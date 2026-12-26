@@ -519,7 +519,15 @@ describe('MarketPage', () => {
       body: 'Another listing matches.',
       link: '/market/l-2',
     };
-    mockedListNotifications.mockResolvedValue([NOTIFICATION, second]);
+    const unrelated: NotificationItem = {
+      ...NOTIFICATION,
+      id: 'n-3',
+      type: 'tradein_submitted',
+      title: 'Exchange request received',
+      body: 'This belongs on the account notifications page, not in price alerts.',
+      link: '/account/exchanges/1',
+    };
+    mockedListNotifications.mockResolvedValue([NOTIFICATION, second, unrelated]);
     mockedMarkNotificationRead.mockResolvedValue({
       ...NOTIFICATION,
       readAt: '2026-12-24T09:00:00.000Z',
@@ -534,6 +542,8 @@ describe('MarketPage', () => {
       screen.getByRole('link', { name: /View part: A new part matches your saved search/i }),
     ).toHaveAttribute('href', '/market/l-1');
     expect(screen.getByText(NOTIFICATION.body)).toBeInTheDocument();
+    expect(screen.queryByText(unrelated.title)).not.toBeInTheDocument();
+    expect(mockedListNotifications).toHaveBeenCalledWith('saved_search_match');
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Mark "A new part matches your saved search" as read' }),
@@ -545,7 +555,9 @@ describe('MarketPage', () => {
     ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Mark all as read' }));
-    await waitFor(() => expect(mockedMarkAllNotificationsRead).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(mockedMarkAllNotificationsRead).toHaveBeenCalledWith('saved_search_match'),
+    );
     expect(await screen.findByText('All caught up')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mark all as read' })).not.toBeInTheDocument();
   });

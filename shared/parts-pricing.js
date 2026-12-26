@@ -12,6 +12,16 @@ function postageFromEnv(fallback) {
     const parsed = Number(process.env.POSTAGE_PENCE);
     if (Number.isInteger(parsed) && parsed >= 0) return parsed;
   }
+  // Vite replaces this global at build time with POSTAGE_PENCE from the
+  // project's .env, keeping client previews aligned with the server total.
+  if (
+    typeof globalThis !== 'undefined' &&
+    typeof globalThis.__RELOOP_POSTAGE_PENCE__ === 'string' &&
+    globalThis.__RELOOP_POSTAGE_PENCE__
+  ) {
+    const parsed = Number(globalThis.__RELOOP_POSTAGE_PENCE__);
+    if (Number.isInteger(parsed) && parsed >= 0) return parsed;
+  }
   return fallback;
 }
 

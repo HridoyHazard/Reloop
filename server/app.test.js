@@ -52,6 +52,8 @@ describe('health and security', () => {
     expect(response.body).toEqual({ data: { status: 'ok' } });
     expect(response.headers['x-powered-by']).toBeUndefined();
     expect(response.headers['x-content-type-options']).toBe('nosniff');
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.headers['permissions-policy']).toContain('camera=()');
   });
 
   it('rejects unknown API routes with JSON rather than the SPA shell', async () => {

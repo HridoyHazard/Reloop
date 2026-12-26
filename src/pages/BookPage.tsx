@@ -119,7 +119,9 @@ export function BookPage() {
   const [submitting, setSubmitting] = useState(false);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const hasMounted = useRef(false);
-  const availability = useAvailability(form.method);
+  // Dates are only needed from step 2 onwards; avoid an unnecessary request
+  // when someone opens the booking page and has not chosen a repair yet.
+  const availability = useAvailability(form.method, step >= 1);
 
   const repair = getRepairById(form.repairId);
   const quote = repair ? calculateQuote(catalog, repair.id, form.isStudent) : null;

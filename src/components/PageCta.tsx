@@ -26,7 +26,7 @@ export function PageCta({
       <div className="container page-cta__inner">
         <div className="page-cta__art" aria-hidden="true">
           <span className="page-cta__ring" />
-          <img src="/brand/reloop-mark.png" alt="" width="168" height="156" loading="lazy" />
+          <img src="/brand/reloop-mark.webp" alt="" width="168" height="156" loading="lazy" decoding="async" />
         </div>
         <div className="page-cta__copy">
           <p className="eyebrow eyebrow--lime">{eyebrow}</p>

@@ -448,17 +448,22 @@ export function createOrderService({ repositories, now = () => new Date() }) {
     const filter = {};
     if (typeof status === 'string' && status.trim()) filter.status = status.trim();
     const rows = await orders.findMany(filter, { sort: { createdAt: -1 } });
-    const enriched = [];
-    for (const row of rows) {
-      const buyer = await users.findById(row.buyerId);
-      const seller = await users.findById(row.sellerId);
-      enriched.push({
+    const userIds = [
+      ...new Set(rows.flatMap((row) => [row.buyerId, row.sellerId]).filter(Boolean)),
+    ];
+    const userRows =
+      userIds.length > 0 ? await users.findMany({ _id: { $in: userIds } }) : [];
+    const usersById = new Map(userRows.map((user) => [user._id, user]));
+
+    return rows.map((row) => {
+      const buyer = usersById.get(row.buyerId);
+      const seller = usersById.get(row.sellerId);
+      return {
         ...toPublicOrder(row),
         buyer: userSummary(buyer, row.buyerId),
         seller: userSummary(seller, row.sellerId),
-      });
-    }
-    return enriched;
+      };
+    });
   }
 
   return {

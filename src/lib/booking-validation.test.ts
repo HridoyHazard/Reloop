@@ -50,4 +50,12 @@ describe('booking validation mapping', () => {
     });
     expect(result.success).toBe(true);
   });
+
+  it('rejects punctuation-only and overlong phone numbers', () => {
+    for (const phone of ['-------', '1234567890123456']) {
+      const result = detailsSchema.safeParse({ ...validDetails, phone, method: 'studio' });
+      expect(result.success).toBe(false);
+      expect(toFieldErrors(result.error!.issues).map((error) => error.field)).toContain('phone');
+    }
+  });
 });
