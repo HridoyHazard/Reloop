@@ -860,7 +860,7 @@
 }
 
 /* Services page ------------------------------------------------------------ */
-.filter-bar {
+.services-filter {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -868,7 +868,7 @@
   margin-bottom: 1.6rem;
 }
 
-.filter-bar__group {
+.services-filter__group {
   display: inline-flex;
   gap: 0.3rem;
   padding: 0.3rem;
@@ -952,7 +952,7 @@
   color: var(--ink);
 }
 
-.filter-bar__count {
+.services-filter__count {
   margin-left: auto;
   font-size: 0.84rem;
   font-weight: 700;
@@ -1029,7 +1029,7 @@
     grid-template-columns: 1fr;
   }
 
-  .filter-bar__count {
+  .services-filter__count {
     margin-left: 0;
     width: 100%;
   }

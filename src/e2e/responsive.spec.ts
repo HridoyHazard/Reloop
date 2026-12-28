@@ -9,9 +9,13 @@ import {
 } from './helpers';
 
 const VIEWPORTS = [
+  { name: 'compact', width: 320, height: 568 },
   { name: 'mobile', width: 375, height: 667 },
+  { name: 'phone', width: 390, height: 844 },
   { name: 'tablet', width: 768, height: 1024 },
+  { name: 'tablet-landscape', width: 820, height: 1180 },
   { name: 'laptop', width: 1024, height: 768 },
+  { name: 'laptop-wide', width: 1280, height: 800 },
   { name: 'desktop', width: 1440, height: 900 },
 ];
 
@@ -136,6 +140,135 @@ for (const viewport of VIEWPORTS) {
     }
   });
 }
+
+test.describe('compact mobile header and dashboard layout', () => {
+  test('keeps header controls inside the viewport with 44px menu target at 320px', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 320, height: 568 });
+
+    for (const signedIn of [false, true]) {
+      if (signedIn) {
+        await registerViaApi(page.context(), { displayName: 'Compact Header User' });
+      }
+      await page.goto('/');
+      await page.waitForLoadState('networkidle');
+
+      const metrics = await page.evaluate(() => {
+        const toggle = document.querySelector<HTMLElement>('.menu-toggle');
+        const logo = document.querySelector<HTMLElement>('.logo');
+        const actions = document.querySelector<HTMLElement>('.site-header__actions');
+        const toggleBox = toggle?.getBoundingClientRect();
+        const logoBox = logo?.getBoundingClientRect();
+        const actionsBox = actions?.getBoundingClientRect();
+        return {
+          toggle: toggleBox
+            ? { left: toggleBox.left, right: toggleBox.right, width: toggleBox.width, height: toggleBox.height }
+            : null,
+          logoRight: logoBox?.right ?? 0,
+          actionsRight: actionsBox?.right ?? 0,
+          actionsLeft: actionsBox?.left ?? 0,
+          innerWidth: window.innerWidth,
+          rootScrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+        };
+      });
+
+      expect(metrics.toggle, 'menu toggle should render').not.toBeNull();
+      expect(metrics.rootScrollWidth).toBeLessThanOrEqual(metrics.innerWidth + 1);
+      expect(metrics.actionsRight).toBeLessThanOrEqual(metrics.innerWidth + 1);
+      expect(metrics.actionsRight).toBeGreaterThan(0);
+      expect(metrics.toggle!.right).toBeLessThanOrEqual(metrics.innerWidth + 1);
+      expect(metrics.toggle!.width).toBeGreaterThanOrEqual(44);
+      expect(metrics.toggle!.height).toBeGreaterThanOrEqual(44);
+      expect(metrics.logoRight).toBeLessThan(metrics.actionsLeft + 1);
+      expect(metrics.actionsRight).toBeLessThanOrEqual(metrics.innerWidth - 8);
+    }
+  });
+
+  test('wraps dashboard tabs instead of hiding them in horizontal scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await registerViaApi(page.context(), { displayName: 'Tab Wrap User' });
+    await page.goto('/account');
+    await page.waitForLoadState('networkidle');
+
+    const tabs = page.locator('.dash__tabs');
+    await expect(tabs).toBeVisible();
+    const metrics = await tabs.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const links = Array.from(element.querySelectorAll<HTMLElement>('.dash__tab'));
+      return {
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+        left: box.left,
+        right: box.right,
+        innerWidth: window.innerWidth,
+        maxLinkRight: Math.max(...links.map((link) => link.getBoundingClientRect().right)),
+        linkCount: links.length,
+      };
+    });
+
+    expect(metrics.linkCount).toBeGreaterThan(5);
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
+    expect(metrics.maxLinkRight).toBeLessThanOrEqual(metrics.innerWidth + 1);
+    await expect(page.getByRole('link', { name: 'Notifications', exact: true })).toBeVisible();
+  });
+
+  test('keeps account menu within the viewport and scrollable on short screens', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 480 });
+    await registerViaApi(page.context(), { displayName: 'Compact Menu User' });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+
+    await page.getByRole('button', { name: /Account menu/i }).click();
+    const panel = page.getByRole('menu', { name: 'Account' });
+    await expect(panel).toBeVisible();
+
+    const fit = await panel.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        left: box.left,
+        right: box.right,
+        top: box.top,
+        bottom: box.bottom,
+        innerWidth: window.innerWidth,
+        innerHeight: window.innerHeight,
+        overflowY: style.overflowY,
+        scrollHeight: element.scrollHeight,
+        clientHeight: element.clientHeight,
+      };
+    });
+
+    expect(fit.left).toBeGreaterThanOrEqual(0);
+    expect(fit.right).toBeLessThanOrEqual(fit.innerWidth + 1);
+    expect(fit.top).toBeGreaterThanOrEqual(0);
+    expect(fit.bottom).toBeLessThanOrEqual(fit.innerHeight + 1);
+    expect(fit.overflowY).toBe('auto');
+
+    await page.setViewportSize({ width: 568, height: 320 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: /Account menu/i }).click();
+    const landscapePanel = page.getByRole('menu', { name: 'Account' });
+    await expect(landscapePanel).toBeVisible();
+    const landscapeFit = await landscapePanel.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      return {
+        left: box.left,
+        right: box.right,
+        top: box.top,
+        bottom: box.bottom,
+        innerWidth: window.innerWidth,
+        innerHeight: window.innerHeight,
+        overflowY: getComputedStyle(element).overflowY,
+      };
+    });
+    expect(landscapeFit.left).toBeGreaterThanOrEqual(0);
+    expect(landscapeFit.right).toBeLessThanOrEqual(landscapeFit.innerWidth + 1);
+    expect(landscapeFit.top).toBeGreaterThanOrEqual(0);
+    expect(landscapeFit.bottom).toBeLessThanOrEqual(landscapeFit.innerHeight + 1);
+    expect(landscapeFit.overflowY).toBe('auto');
+  });
+});
 
 test.describe('mobile navigation', () => {
   test.use({ viewport: { width: 375, height: 667 } });
