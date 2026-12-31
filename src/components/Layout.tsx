@@ -1,7 +1,15 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
+
+function RouteLoading() {
+  return (
+    <div className="route-loading" role="status" aria-live="polite">
+      Loading page…
+    </div>
+  );
+}
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -17,7 +25,9 @@ export function Layout() {
       </a>
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="site-main">
-        <Outlet />
+        <Suspense fallback={<RouteLoading />}>
+          <Outlet />
+        </Suspense>
       </main>
       <SiteFooter />
     </div>

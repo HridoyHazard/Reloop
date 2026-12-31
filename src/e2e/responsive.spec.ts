@@ -270,6 +270,119 @@ test.describe('compact mobile header and dashboard layout', () => {
   });
 });
 
+const SHORT_LANDSCAPE_VIEWPORTS = [
+  { name: 'compact-landscape', width: 667, height: 375 },
+  { name: 'phone-landscape', width: 844, height: 390 },
+];
+
+async function assertNoHorizontalOverflow(page: Page, label: string, width: number) {
+  const metrics = await page.evaluate(() => ({
+    scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+    innerWidth: window.innerWidth,
+  }));
+  expect(metrics.scrollWidth, `${label} overflows at ${width}px`).toBeLessThanOrEqual(
+    metrics.innerWidth + 1,
+  );
+}
+
+test.describe('short landscape screens', () => {
+  for (const viewport of SHORT_LANDSCAPE_VIEWPORTS) {
+    test(`booking flow fits at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+
+      await page.goto('/book?repair=phone-battery&student=1');
+      await page.waitForLoadState('networkidle');
+      await expect(page.getByRole('complementary', { name: 'Booking summary' })).toBeVisible();
+      await assertNoHorizontalOverflow(page, 'booking start', viewport.width);
+
+      await page.getByRole('button', { name: 'Continue' }).click();
+      await expect(
+        page.getByRole('heading', { level: 2, name: 'How would you like to hand it over?' }),
+      ).toBeVisible();
+      await assertNoHorizontalOverflow(page, 'booking handover', viewport.width);
+
+      const dates = page.getByRole('group', { name: 'Available dates' });
+      await expect(dates).toBeVisible();
+      await dates.locator('button:not([disabled])').first().click();
+      const times = page.getByRole('group', { name: 'Available times' });
+      await expect(times).toBeVisible();
+      await times.locator('button:not([disabled])').first().click();
+      await page.getByRole('button', { name: 'Continue' }).click();
+      await expect(
+        page.getByRole('heading', { level: 2, name: 'Who are we fixing it for?' }),
+      ).toBeVisible();
+      await assertNoHorizontalOverflow(page, 'booking details', viewport.width);
+
+      const continueButton = page.getByRole('button', { name: 'Continue' });
+      await continueButton.scrollIntoViewIfNeeded();
+      await expect(continueButton).toBeVisible();
+    });
+  }
+
+  test('photo zoom dialog stays inside short landscape viewports', async ({ page }) => {
+    test.setTimeout(120_000);
+    await registerViaApi(page.context(), { displayName: 'Zoom Tester' });
+    const listing = await createListingViaApi(page.context());
+
+    for (const viewport of SHORT_LANDSCAPE_VIEWPORTS) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto(`/market/${listing.id}`);
+      await page.waitForLoadState('networkidle');
+      await expect(page.getByRole('heading', { level: 1, name: listing.title })).toBeVisible();
+      await assertNoHorizontalOverflow(page, 'listing detail', viewport.width);
+
+      const zoomButton = page.getByRole('button', { name: 'Zoom photo' });
+      await zoomButton.scrollIntoViewIfNeeded();
+      await zoomButton.click();
+
+      const dialog = page.getByRole('dialog', { name: `Enlarged photo: Photos of ${listing.title}` });
+      await expect(dialog).toBeVisible();
+
+      const fit = await page.evaluate(() => {
+        const dialogEl = document.querySelector<HTMLElement>('.photo-zoom');
+        const close = dialogEl?.querySelector<HTMLElement>('.photo-zoom__close');
+        const stage = dialogEl?.querySelector<HTMLElement>('.photo-zoom__stage');
+        const dialogBox = dialogEl?.getBoundingClientRect();
+        const closeBox = close?.getBoundingClientRect();
+        const stageBox = stage?.getBoundingClientRect();
+        return {
+          innerWidth: window.innerWidth,
+          innerHeight: window.innerHeight,
+          dialog: dialogBox
+            ? { left: dialogBox.left, top: dialogBox.top, right: dialogBox.right, bottom: dialogBox.bottom }
+            : null,
+          close: closeBox
+            ? {
+                top: closeBox.top,
+                bottom: closeBox.bottom,
+                width: closeBox.width,
+                height: closeBox.height,
+              }
+            : null,
+          stageHeight: stageBox?.height ?? 0,
+        };
+      });
+
+      expect(fit.dialog, 'zoom dialog should render').not.toBeNull();
+      expect(fit.dialog!.left).toBeGreaterThanOrEqual(-1);
+      expect(fit.dialog!.top).toBeGreaterThanOrEqual(-1);
+      expect(fit.dialog!.right).toBeLessThanOrEqual(fit.innerWidth + 1);
+      expect(fit.dialog!.bottom).toBeLessThanOrEqual(fit.innerHeight + 1);
+      expect(fit.close, 'zoom close button should render').not.toBeNull();
+      expect(fit.close!.width).toBeGreaterThanOrEqual(44);
+      expect(fit.close!.height).toBeGreaterThanOrEqual(44);
+      expect(fit.close!.top).toBeGreaterThanOrEqual(0);
+      expect(fit.close!.bottom).toBeLessThanOrEqual(fit.innerHeight + 1);
+      expect(fit.stageHeight).toBeGreaterThan(40);
+
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(zoomButton).toBeFocused();
+    }
+  });
+});
+
 test.describe('mobile navigation', () => {
   test.use({ viewport: { width: 375, height: 667 } });
 

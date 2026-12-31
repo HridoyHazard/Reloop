@@ -204,8 +204,11 @@ the database.
 with a fresh in-memory database, an isolated upload directory
 (`server/uploads/e2e/`), rate limits disabled, recorded payments, and a seeded
 admin (`admin@reloop.test` / `reloop-e2e-admin-password` from the Playwright
-config), then drives Microsoft Edge via Playwright (`channel: 'msedge'`). The
-suite runs serially because specs share the in-memory server.
+config), then drives Microsoft Edge via Playwright (`channel: 'msedge'`). When
+`CI` is set (for example on GitHub Actions), the config switches to
+Playwright's bundled Chromium (`channel: 'chromium'`) so Linux runners do not
+need Edge installed. The suite runs serially because specs share the in-memory
+server, and `E2E_SKIP_BUILD=1` reuses an existing `dist/` build.
 
 Coverage includes:
 
@@ -224,9 +227,11 @@ Coverage includes:
   payout; plus report → admin removal with reason → public 404 and seller
   reason in listings/notifications.
 - `src/e2e/responsive.spec.ts` — horizontal-overflow and main-landmark checks at
-  375, 768, 1024 and 1440 px across public pages, signed-in account/listing/
-  exchange pages and admin pages, mobile menu behaviour, skip link, active
-  navigation state and home CTA routing.
+  320, 375, 390, 768, 820, 1024, 1280 and 1440 px across public pages, signed-in
+  account/listing/exchange pages and admin pages, compact-header/dashboard-tab/
+  account-menu checks, short-landscape (667×375 and 844×390) booking-flow and
+  photo-zoom dialog checks, mobile menu behaviour, skip link, active navigation
+  state and home CTA routing.
 - `src/e2e/accessibility.spec.ts` — axe-core WCAG A/AA scans on public pages,
   booking states, account pages, listing/exchange forms and detail pages, and
   every admin page, plus visible keyboard focus and reduced-motion checks.
@@ -235,6 +240,14 @@ Coverage includes:
   details, generic 404 lookup, security headers.
 - `src/e2e/screenshots.spec.ts` — opt-in documentation screenshot capture
   (`CAPTURE_SCREENSHOTS=1`) that refreshes images under `docs/screenshots/`.
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on pushes to `main` and pull requests on
+`ubuntu-latest` with Node 22: `npm ci`, lint, type-check and production build,
+unit/component/API tests with coverage, then the Playwright suite against
+bundled Chromium (`CI=true` switches the Playwright project from Edge to
+Chromium). Playwright reports and test results upload as artifacts on failure.
 
 ## Architecture
 
@@ -264,8 +277,10 @@ src/
     ...                  Existing Home, Services, HowItWorks, Impact, Help, Book, Confirmation, Manage, NotFound, Auth
   components/            Layout, header/footer, account menu, cards, fields, error summary, parts/* marketplace components
   lib/                   API clients, auth context, formatting, URL/form helpers, dashboard/resource hooks
-  styles/                tokens.css, base.css, components.css, pages.css, booking.css, marketplace.css
+  styles/                tokens.css, base.css, components.css, pages.css, booking.css, marketplace.css, responsive.css
   e2e/                   Playwright journeys, accessibility/responsive checks and helpers
+  App.tsx                Routes; the home page is eager and every other page is lazy-loaded with Suspense
+.github/workflows/       GitHub Actions CI (lint, build, unit/API tests with coverage, Playwright E2E)
 design-system/           Brand-adapted design system notes (MASTER.md + gallery/marketplace rules)
 docs/CREDITS.md          Stock-photo source, licence and attribution records
 docs/screenshots/        Refreshed documentation screenshots (booking + exchange/marketplace/dashboards)
@@ -489,8 +504,9 @@ This is a coursework prototype, not a live trading system:
   or missing photos render “No real product photo available.”
 - Automated axe-core scans cover all primary pages, booking states, exchange
   and marketplace public pages, signed-in forms/account pages and every admin
-  page; responsive checks cover 375, 768, 1024 and 1440 px with no horizontal
-  overflow. New UI keeps the cream/paper/forest/lime palette and Fraunces +
+  page; responsive checks cover 320, 375, 390, 768, 820, 1024, 1280 and 1440 px
+  (plus 667×375 and 844×390 short-landscape booking and photo-zoom flows) with
+  no horizontal overflow. New UI keeps the cream/paper/forest/lime palette and Fraunces +
   Manrope typography; marketplace component rules live in
   `design-system/reloop-tech/MASTER.md`.
 
