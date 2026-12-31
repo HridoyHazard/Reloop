@@ -1,5 +1,14 @@
 # ReLoop Tech — website & booking prototype
 
+[![CI](https://github.com/FardeenAz/Reloop/actions/workflows/ci.yml/badge.svg)](https://github.com/FardeenAz/Reloop/actions/workflows/ci.yml)
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Express 5](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![MongoDB 7](https://img.shields.io/badge/MongoDB-7-47A248?logo=mongodb&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright&logoColor=white)
+![WCAG 2.2 AA](https://img.shields.io/badge/WCAG-2.2%20AA-1F6F55)
+
 A complete, usable website and booking flow for **ReLoop Tech**, an East London
 phone and laptop repair studio for students. It turns the "online booking mockup"
 in the module proposal into a working product: transparent from-prices, a live
@@ -12,6 +21,10 @@ tested ReLoop part and pay only the difference) and a peer-to-peer **Used Parts
 Marketplace** (list old or unused parts with real photos, buy collection or
 tracked postage, and manage everything from account and admin dashboards).
 
+<img src="docs/screenshots/readme/home-1440.jpg" alt="ReLoop Tech home page hero with the live repair-ticket estimator" width="100%">
+
+**Jump to:** [Screenshots](#screenshots) · [Highlights](#highlights) · [What is included](#what-is-included) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [Scripts](#scripts) · [Architecture & API](#architecture) · [Prototype boundaries](#prototype-boundaries) · [Accessibility](#accessibility) · [Design system](#design-system)
+
 > **Prototype status.** Prices, survey findings, repair volumes and impact
 > figures are illustrative planning estimates, not verified trading data.
 > Repair bookings are still stored in a local JSON file. Marketplace accounts,
@@ -19,6 +32,56 @@ tracked postage, and manage everything from account and admin dashboards).
 > in-memory store. Payments run in Stripe **test mode**, or in a clearly
 > labelled recorded-payment mode when Stripe is not configured. No real emails
 > or SMS messages are sent. See [Prototype boundaries](#prototype-boundaries).
+
+## Highlights
+
+- **Repair booking that behaves like a real service** — transparent from-prices,
+  a live estimator, automatic 15% student pricing, real slot capacity, booking
+  lookup and two-step cancellation.
+- **Parts Exchange** — trade in an old part against tested ReLoop stock, with an
+  indicative valuation, admin assessment and clear recorded/Stripe test payment
+  states.
+- **Peer-to-peer used-parts marketplace** — real seller photos, filters, saved
+  searches and in-app price alerts, disclosed defects, collection or tracked
+  postage, buyer receipt confirmation and seller payouts.
+- **Admin console** — trade-in queue, listing moderation, report resolution,
+  order/payment tracking and account suspension with an audit trail.
+- **Accessible and responsive by default** — WCAG 2.2 AA axe scans, keyboard
+  and focus management, linked error summaries, reduced motion, and overflow
+  checks from 320 px phones to 1440 px desktops (including short landscape).
+- **Production-minded checks** — 650+ Vitest unit/component/API tests, 90+
+  Playwright E2E checks, route-level code splitting and a GitHub Actions CI
+  workflow.
+
+## Screenshots
+
+| Repair journey | Reuse journey |
+|:---:|:---:|
+| <img src="docs/screenshots/readme/home-1440.jpg" alt="Home page with live repair estimator" width="480"> | <img src="docs/screenshots/readme/exchange-1440.jpg" alt="Parts Exchange landing page with worked example" width="480"> |
+| **Home** — live repair-ticket estimator, transparent prices and the student discount | **Parts Exchange** — trade in an old part against tested ReLoop stock and pay only the difference |
+| <img src="docs/screenshots/readme/book-1440.jpg" alt="Four-step booking flow with live price summary" width="480"> | <img src="docs/screenshots/readme/market-1440.jpg" alt="Used-parts marketplace browse page" width="480"> |
+| **Book a repair** — four steps with a live server-priced summary | **Used-parts marketplace** — real seller photos, filters, saved searches and price alerts |
+| <img src="docs/screenshots/readme/services-1440.jpg" alt="Repairs and prices page with student price toggle" width="480"> | <img src="docs/screenshots/readme/listing-1440.jpg" alt="Marketplace listing detail with photos and buy panel" width="480"> |
+| **Repairs & prices** — 12 phone and laptop repairs with a student-price toggle | **Listing detail** — zoomable photos, disclosed defects and the buy panel |
+
+| Account dashboard | Admin console |
+|:---:|:---:|
+| <img src="docs/screenshots/readme/account-1440.jpg" alt="Student account dashboard overview" width="480"> | <img src="docs/screenshots/readme/admin-1440.jpg" alt="Admin console overview" width="480"> |
+| **Your account** — exchanges, listings, purchases, sales, payments and notifications in one place | **Admin console** — trade-in queue, moderation, reports, orders, users and audit activity |
+
+| Mobile home | Mobile booking | Mobile marketplace |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/readme/home-375.jpg" alt="Mobile home page at 375 pixels" width="200"> | <img src="docs/screenshots/readme/book-375.jpg" alt="Mobile booking flow at 375 pixels" width="200"> | <img src="docs/screenshots/readme/market-375.jpg" alt="Mobile marketplace listing at 375 pixels" width="200"> |
+
+Full-page captures of every screen live in [`docs/screenshots/`](docs/screenshots/).
+Refresh the README gallery and full-page set with:
+
+```bash
+CAPTURE_SCREENSHOTS=1 npx playwright test src/e2e/screenshots.spec.ts
+```
+
+On Windows PowerShell set the environment variable first:
+`$env:CAPTURE_SCREENSHOTS='1'; npx playwright test src/e2e/screenshots.spec.ts`.
 
 ## What is included
 
@@ -239,7 +302,9 @@ Coverage includes:
   availability contract, server-side pricing (client totals ignored), 422 field
   details, generic 404 lookup, security headers.
 - `src/e2e/screenshots.spec.ts` — opt-in documentation screenshot capture
-  (`CAPTURE_SCREENSHOTS=1`) that refreshes images under `docs/screenshots/`.
+  (`CAPTURE_SCREENSHOTS=1`) that refreshes full-page images under
+  `docs/screenshots/` and the desktop/mobile README gallery in
+  `docs/screenshots/readme/`.
 
 ### Continuous integration
 
@@ -283,7 +348,7 @@ src/
 .github/workflows/       GitHub Actions CI (lint, build, unit/API tests with coverage, Playwright E2E)
 design-system/           Brand-adapted design system notes (MASTER.md + gallery/marketplace rules)
 docs/CREDITS.md          Stock-photo source, licence and attribution records
-docs/screenshots/        Refreshed documentation screenshots (booking + exchange/marketplace/dashboards)
+docs/screenshots/        Full-page docs screenshots plus the README gallery in readme/
 docs/superpowers/        Approved design spec and implementation plan
 ```
 
