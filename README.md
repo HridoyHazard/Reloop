@@ -21,10 +21,6 @@ tested ReLoop part and pay only the difference) and a peer-to-peer **Used Parts
 Marketplace** (list old or unused parts with real photos, buy collection or
 tracked postage, and manage everything from account and admin dashboards).
 
-<img src="docs/screenshots/readme/home-1440.jpg" alt="ReLoop Tech home page hero with the live repair-ticket estimator" width="100%">
-
-**Jump to:** [Screenshots](#screenshots) · [Highlights](#highlights) · [What is included](#what-is-included) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [Scripts](#scripts) · [Architecture & API](#architecture) · [Prototype boundaries](#prototype-boundaries) · [Accessibility](#accessibility) · [Design system](#design-system)
-
 > **Prototype status.** Prices, survey findings, repair volumes and impact
 > figures are illustrative planning estimates, not verified trading data.
 > Repair bookings are still stored in a local JSON file. Marketplace accounts,
@@ -32,6 +28,12 @@ tracked postage, and manage everything from account and admin dashboards).
 > in-memory store. Payments run in Stripe **test mode**, or in a clearly
 > labelled recorded-payment mode when Stripe is not configured. No real emails
 > or SMS messages are sent. See [Prototype boundaries](#prototype-boundaries).
+
+**Jump to:** [Screenshots](#screenshots) · [Highlights](#highlights) · [What is included](#what-is-included) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [Scripts](#scripts) · [Architecture](#architecture) · [API](#api) · [Prototype boundaries](#prototype-boundaries) · [Accessibility](#accessibility) · [Design system](#design-system)
+
+[![ReLoop Tech home page with the live repair-ticket estimator](docs/screenshots/readme/home-1440.jpg)](docs/screenshots/readme/home-1440.jpg)
+
+*Home — the live repair-ticket estimator, transparent from-prices and the 15% student discount.*
 
 ## Highlights
 
@@ -55,33 +57,48 @@ tracked postage, and manage everything from account and admin dashboards).
 
 ## Screenshots
 
-| Repair journey | Reuse journey |
-|:---:|:---:|
-| <img src="docs/screenshots/readme/home-1440.jpg" alt="Home page with live repair estimator" width="480"> | <img src="docs/screenshots/readme/exchange-1440.jpg" alt="Parts Exchange landing page with worked example" width="480"> |
-| **Home** — live repair-ticket estimator, transparent prices and the student discount | **Parts Exchange** — trade in an old part against tested ReLoop stock and pay only the difference |
-| <img src="docs/screenshots/readme/book-1440.jpg" alt="Four-step booking flow with live price summary" width="480"> | <img src="docs/screenshots/readme/market-1440.jpg" alt="Used-parts marketplace browse page" width="480"> |
-| **Book a repair** — four steps with a live server-priced summary | **Used-parts marketplace** — real seller photos, filters, saved searches and price alerts |
-| <img src="docs/screenshots/readme/services-1440.jpg" alt="Repairs and prices page with student price toggle" width="480"> | <img src="docs/screenshots/readme/listing-1440.jpg" alt="Marketplace listing detail with photos and buy panel" width="480"> |
-| **Repairs & prices** — 12 phone and laptop repairs with a student-price toggle | **Listing detail** — zoomable photos, disclosed defects and the buy panel |
+### Repairs and booking
 
-| Account dashboard | Admin console |
+| Repairs & prices | Book a repair |
 |:---:|:---:|
-| <img src="docs/screenshots/readme/account-1440.jpg" alt="Student account dashboard overview" width="480"> | <img src="docs/screenshots/readme/admin-1440.jpg" alt="Admin console overview" width="480"> |
-| **Your account** — exchanges, listings, purchases, sales, payments and notifications in one place | **Admin console** — trade-in queue, moderation, reports, orders, users and audit activity |
+| <a href="docs/screenshots/readme/services-1440.jpg"><img src="docs/screenshots/readme/services-1440.jpg" alt="Repairs and prices page with the student-price toggle" width="100%"></a> | <a href="docs/screenshots/readme/book-1440.jpg"><img src="docs/screenshots/readme/book-1440.jpg" alt="Four-step booking flow with a live price summary" width="100%"></a> |
+| **Repairs & prices** — 12 phone and laptop repairs with a student-price toggle | **Book a repair** — four steps with real slot availability and server-priced totals |
 
-| Mobile home | Mobile booking | Mobile marketplace |
+### Parts Exchange and marketplace
+
+| Parts Exchange | Used-parts marketplace |
+|:---:|:---:|
+| <a href="docs/screenshots/readme/exchange-1440.jpg"><img src="docs/screenshots/readme/exchange-1440.jpg" alt="Parts Exchange landing page with a worked example" width="100%"></a> | <a href="docs/screenshots/readme/market-1440.jpg"><img src="docs/screenshots/readme/market-1440.jpg" alt="Used-parts marketplace browse page" width="100%"></a> |
+| **Parts Exchange** — trade in an old part against tested ReLoop stock and pay only the difference | **Used-parts marketplace** — real seller photos, filters, saved searches and price alerts |
+
+| Listing detail | Your account |
+|:---:|:---:|
+| <a href="docs/screenshots/readme/listing-1440.jpg"><img src="docs/screenshots/readme/listing-1440.jpg" alt="Marketplace listing detail with photos and buy panel" width="100%"></a> | <a href="docs/screenshots/readme/account-1440.jpg"><img src="docs/screenshots/readme/account-1440.jpg" alt="Student account dashboard overview" width="100%"></a> |
+| **Listing detail** — zoomable photos, disclosed defects and the buy panel | **Your account** — listings, purchases, sales, payments and notifications in one place |
+
+### Admin console
+
+| Admin console |
+|:---:|
+| <a href="docs/screenshots/readme/admin-1440.jpg"><img src="docs/screenshots/readme/admin-1440.jpg" alt="Admin console overview" width="100%"></a> |
+| **Admin console** — trade-in queue, listing moderation, reports, orders, users and audit activity |
+
+### Mobile (375 px)
+
+| Home | Book a repair | Marketplace |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/readme/home-375.jpg" alt="Mobile home page at 375 pixels" width="200"> | <img src="docs/screenshots/readme/book-375.jpg" alt="Mobile booking flow at 375 pixels" width="200"> | <img src="docs/screenshots/readme/market-375.jpg" alt="Mobile marketplace listing at 375 pixels" width="200"> |
+| <a href="docs/screenshots/readme/home-375.jpg"><img src="docs/screenshots/readme/home-375.jpg" alt="Mobile home page at 375 pixels" width="100%"></a> | <a href="docs/screenshots/readme/book-375.jpg"><img src="docs/screenshots/readme/book-375.jpg" alt="Mobile booking flow at 375 pixels" width="100%"></a> | <a href="docs/screenshots/readme/market-375.jpg"><img src="docs/screenshots/readme/market-375.jpg" alt="Mobile marketplace listing at 375 pixels" width="100%"></a> |
 
 Full-page captures of every screen live in [`docs/screenshots/`](docs/screenshots/).
 Refresh the README gallery and full-page set with:
 
 ```bash
+# macOS / Linux
 CAPTURE_SCREENSHOTS=1 npx playwright test src/e2e/screenshots.spec.ts
-```
 
-On Windows PowerShell set the environment variable first:
-`$env:CAPTURE_SCREENSHOTS='1'; npx playwright test src/e2e/screenshots.spec.ts`.
+# Windows PowerShell
+$env:CAPTURE_SCREENSHOTS='1'; npx playwright test src/e2e/screenshots.spec.ts
+```
 
 ## What is included
 
@@ -104,9 +121,9 @@ On Windows PowerShell set the environment variable first:
 | `/market/:id` | Listing detail: gallery with zoom, defects, compatibility, seller card, collection/postage buy panel, report action |
 | `/market/:id/edit` | Edit an owned listing; sold, reserved and removed listings are locked with an explanation |
 | `/login`, `/register` | Self-hosted email + password account entry |
-| `/account` and `/account/{exchanges,listings,purchases,sales,history,payments,notifications}` | Account dashboard shell with live counts, exchange requests, listings, orders, payment ledger and notifications |
+| `/account`, `/account/*` | Account dashboard shell with live counts: overview, exchanges, listings, purchases, sales, history, payments and notifications |
 | `/account/exchanges/:id` | Exchange request detail, status timeline, confirmed valuation and recorded/card payment |
-| `/admin` and `/admin/{trade-ins,listings,reports,orders,users}` | Admin console: overview, trade-in queue, listing moderation, reports, orders/payments, account suspension |
+| `/admin`, `/admin/*` | Admin console: overview, trade-in queue, listing moderation, reports, orders/payments and account suspension |
 | `/admin/trade-ins/:id` | Trade-in assessment: private photos, old-part details, indicative vs assessed value, approve/reject, mark paid, complete |
 | `*` | Friendly not-found page with routes back to home and booking |
 
@@ -317,36 +334,36 @@ Chromium). Playwright reports and test results upload as artifacts on failure.
 ## Architecture
 
 ```
-shared/                  Catalog, parts, pricing, valuation, validation, saved-search and repair-replace rules
+shared/                  Catalog, parts, pricing, valuation and validation rules
 server/
-  index.js               Entry: PORT, MongoDB app DB, admin seed, parts seed, serves dist/
-  app.js                 Express app: Helmet CSP, raw Stripe webhook, JSON limit, routes, SPA fallback
+  index.js               Entry: PORT, app DB, admin seed, parts seed, serves dist/
+  app.js                 Express app: Helmet CSP, raw webhook, JSON limit, routes, SPA fallback
   availability.js        London-time day/slot generation, capacity and slot checks
   store.js               JSON-file booking store (loaded at start, written on change)
   mongo.js               Lazy MongoDB Atlas client, database accessors and ping helper
-  db/                    Store adapter (memory + Mongo), repositories, indexes, contract tests
-  auth/                  Argon2id hashing, opaque sessions, CSRF, auth middleware, admin seeding
-  domain/                Trade-ins, listings, orders, images, saved searches, notifications, account, admin users
-  routes/                Auth, images, exchange, orders, stripe webhook, market, saved searches, account, admin
+  db/                    Store adapter (memory + Mongo), repositories, indexes, tests
+  auth/                  Argon2id hashing, sessions, CSRF, auth middleware, admin seed
+  domain/                Trade-ins, listings, orders, images, saved searches, accounts, admin
+  routes/                Auth, images, exchange, orders, stripe webhook, market, account, admin
   payments/              Stripe test-mode Checkout + recorded-payment fallback
-  images/                Magic-byte sniffing, dimension reads, sharded byte-identical storage
+  images/                Magic-byte sniffing, dimensions, sharded byte-identical storage
   uploads/               Runtime originals (git-ignored; e2e/ is the isolated test dir)
   data/                  bookings.json (runtime, git-ignored) and e2e-bookings.json
 scripts/                 e2e-server.mjs, create-admin.mjs, mongo-init.mjs, mongo-ping.mjs
 src/
   pages/
-    exchange/            Exchange landing, parts browser, part detail, trade-in form, request detail
-    market/              Marketplace browse, listing detail, create/edit listing flow, saved searches
-    account/             Account shell, overview, exchanges, listings, purchases, sales, history, payments, notifications
-    admin/               Admin shell, overview, trade-in queue/assessment, listings, reports, orders, users
-    ...                  Existing Home, Services, HowItWorks, Impact, Help, Book, Confirmation, Manage, NotFound, Auth
-  components/            Layout, header/footer, account menu, cards, fields, error summary, parts/* marketplace components
-  lib/                   API clients, auth context, formatting, URL/form helpers, dashboard/resource hooks
-  styles/                tokens.css, base.css, components.css, pages.css, booking.css, marketplace.css, responsive.css
+    exchange/            Exchange landing, parts browser, detail, trade-in form, request detail
+    market/              Marketplace browse, listing detail, create/edit flow, saved searches
+    account/             Account shell, overview, exchanges, listings, orders, payments, alerts
+    admin/               Admin shell, trade-in queue/assessment, moderation, orders, users
+    ...                  Home, Services, HowItWorks, Impact, Help, Book, Manage, Auth
+  components/            Layout, header/footer, cards, fields, error summary, parts/* UI
+  lib/                   API clients, auth context, formatting, URL/form and dashboard hooks
+  styles/                tokens, base, components, pages, booking, marketplace, responsive CSS
   e2e/                   Playwright journeys, accessibility/responsive checks and helpers
-  App.tsx                Routes; the home page is eager and every other page is lazy-loaded with Suspense
-.github/workflows/       GitHub Actions CI (lint, build, unit/API tests with coverage, Playwright E2E)
-design-system/           Brand-adapted design system notes (MASTER.md + gallery/marketplace rules)
+  App.tsx                Routes; home is eager, every other page is lazy-loaded with Suspense
+.github/workflows/       GitHub Actions CI: lint, build, unit/API tests, Playwright E2E
+design-system/           Brand-adapted design notes (MASTER.md + gallery/marketplace rules)
 docs/CREDITS.md          Stock-photo source, licence and attribution records
 docs/screenshots/        Full-page docs screenshots plus the README gallery in readme/
 docs/superpowers/        Approved design spec and implementation plan
