@@ -9,6 +9,7 @@ import './styles/components.css';
 import './styles/pages.css';
 import './styles/booking.css';
 import './styles/marketplace.css';
+import './styles/responsive.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

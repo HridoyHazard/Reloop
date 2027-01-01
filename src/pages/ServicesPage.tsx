@@ -66,8 +66,8 @@ export function ServicesPage() {
 
       <section className="section section--paper section--flush-top">
         <div className="container">
-          <div className="filter-bar">
-            <div className="filter-bar__group" role="group" aria-label="Filter repairs by device">
+          <div className="services-filter">
+            <div className="services-filter__group" role="group" aria-label="Filter repairs by device">
               {FILTERS.map((option) => (
                 <button
                   key={option.value}
@@ -94,7 +94,7 @@ export function ServicesPage() {
               <span className="switch__label">Show student prices</span>
             </label>
 
-            <p className="filter-bar__count" aria-live="polite">
+            <p className="services-filter__count" aria-live="polite">
               {repairs.length} {repairs.length === 1 ? 'repair' : 'repairs'} shown
             </p>
           </div>

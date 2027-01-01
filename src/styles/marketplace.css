@@ -207,6 +207,9 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  min-width: 44px;
+  padding-inline: 0.25rem;
+  margin-inline: -0.25rem;
   color: var(--forest);
 }
 
@@ -1703,8 +1706,10 @@ p.mp-prose {
 .dash__link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.3rem;
   min-height: 44px;
+  min-width: 44px;
   font-size: 0.86rem;
   font-weight: 800;
   color: var(--forest);
@@ -1755,6 +1760,7 @@ p.mp-prose {
 
 .mp-table {
   width: 100%;
+  min-width: 44rem;
   border-collapse: collapse;
   font-size: 0.88rem;
 }
@@ -1793,8 +1799,14 @@ p.mp-prose {
 .mp-table__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.4rem;
   justify-content: flex-end;
+}
+
+.mp-table__actions .btn {
+  flex: none;
+  white-space: nowrap;
 }
 
 .mp-table__num {
@@ -2392,6 +2404,18 @@ p.mp-prose {
 }
 
 /* Responsive --------------------------------------------------------------- */
+@media (max-width: 1140px) {
+  .dash__tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    border-radius: var(--radius-md);
+  }
+
+  .dash__tab {
+    justify-content: center;
+  }
+}
+
 @media (max-width: 980px) {
   .mp-hero__grid,
   .listing-detail,

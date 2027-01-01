@@ -6,6 +6,9 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.E2E_PORT) || 8799;
 const dataFile = path.join(rootDir, 'server', 'data', 'e2e-bookings.json');
 const uploadDir = path.join(rootDir, 'server', 'uploads', 'e2e');
+// Microsoft Edge is preinstalled on Windows/macOS dev machines, but Linux CI
+// runners do not ship it, so CI uses Playwright's bundled Chromium instead.
+const useCiChromium = Boolean(process.env.CI);
 export const E2E_ADMIN_EMAIL = 'admin@reloop.test';
 export const E2E_ADMIN_PASSWORD = 'reloop-e2e-admin-password';
 
@@ -27,16 +30,20 @@ export default defineConfig({
   ],
   use: {
     baseURL: `http://127.0.0.1:${port}`,
-    channel: 'msedge',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'off',
   },
   projects: [
-    {
-      name: 'edge',
-      use: { ...devices['Desktop Edge'] },
-    },
+    useCiChromium
+      ? {
+          name: 'chromium',
+          use: { ...devices['Desktop Chrome'], channel: 'chromium' },
+        }
+      : {
+          name: 'edge',
+          use: { ...devices['Desktop Edge'], channel: 'msedge' },
+        },
   ],
   webServer: {
     command: `${process.env.E2E_SKIP_BUILD ? '' : 'npm run build && '}node scripts/e2e-server.mjs`,

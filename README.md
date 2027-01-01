@@ -1,5 +1,14 @@
 # ReLoop Tech — website & booking prototype
 
+[![CI](https://github.com/FardeenAz/Reloop/actions/workflows/ci.yml/badge.svg)](https://github.com/FardeenAz/Reloop/actions/workflows/ci.yml)
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Express 5](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![MongoDB 7](https://img.shields.io/badge/MongoDB-7-47A248?logo=mongodb&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright&logoColor=white)
+![WCAG 2.2 AA](https://img.shields.io/badge/WCAG-2.2%20AA-1F6F55)
+
 A complete, usable website and booking flow for **ReLoop Tech**, an East London
 phone and laptop repair studio for students. It turns the "online booking mockup"
 in the module proposal into a working product: transparent from-prices, a live
@@ -19,6 +28,77 @@ tracked postage, and manage everything from account and admin dashboards).
 > in-memory store. Payments run in Stripe **test mode**, or in a clearly
 > labelled recorded-payment mode when Stripe is not configured. No real emails
 > or SMS messages are sent. See [Prototype boundaries](#prototype-boundaries).
+
+**Jump to:** [Screenshots](#screenshots) · [Highlights](#highlights) · [What is included](#what-is-included) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [Scripts](#scripts) · [Architecture](#architecture) · [API](#api) · [Prototype boundaries](#prototype-boundaries) · [Accessibility](#accessibility) · [Design system](#design-system)
+
+[![ReLoop Tech home page with the live repair-ticket estimator](docs/screenshots/readme/home-1440.jpg)](docs/screenshots/readme/home-1440.jpg)
+
+*Home — the live repair-ticket estimator, transparent from-prices and the 15% student discount.*
+
+## Highlights
+
+- **Repair booking that behaves like a real service** — transparent from-prices,
+  a live estimator, automatic 15% student pricing, real slot capacity, booking
+  lookup and two-step cancellation.
+- **Parts Exchange** — trade in an old part against tested ReLoop stock, with an
+  indicative valuation, admin assessment and clear recorded/Stripe test payment
+  states.
+- **Peer-to-peer used-parts marketplace** — real seller photos, filters, saved
+  searches and in-app price alerts, disclosed defects, collection or tracked
+  postage, buyer receipt confirmation and seller payouts.
+- **Admin console** — trade-in queue, listing moderation, report resolution,
+  order/payment tracking and account suspension with an audit trail.
+- **Accessible and responsive by default** — WCAG 2.2 AA axe scans, keyboard
+  and focus management, linked error summaries, reduced motion, and overflow
+  checks from 320 px phones to 1440 px desktops (including short landscape).
+- **Production-minded checks** — 650+ Vitest unit/component/API tests, 90+
+  Playwright E2E checks, route-level code splitting and a GitHub Actions CI
+  workflow.
+
+## Screenshots
+
+### Repairs and booking
+
+| Repairs & prices | Book a repair |
+|:---:|:---:|
+| <a href="docs/screenshots/readme/services-1440.jpg"><img src="docs/screenshots/readme/services-1440.jpg" alt="Repairs and prices page with the student-price toggle" width="100%"></a> | <a href="docs/screenshots/readme/book-1440.jpg"><img src="docs/screenshots/readme/book-1440.jpg" alt="Four-step booking flow with a live price summary" width="100%"></a> |
+| **Repairs & prices** — 12 phone and laptop repairs with a student-price toggle | **Book a repair** — four steps with real slot availability and server-priced totals |
+
+### Parts Exchange and marketplace
+
+| Parts Exchange | Used-parts marketplace |
+|:---:|:---:|
+| <a href="docs/screenshots/readme/exchange-1440.jpg"><img src="docs/screenshots/readme/exchange-1440.jpg" alt="Parts Exchange landing page with a worked example" width="100%"></a> | <a href="docs/screenshots/readme/market-1440.jpg"><img src="docs/screenshots/readme/market-1440.jpg" alt="Used-parts marketplace browse page" width="100%"></a> |
+| **Parts Exchange** — trade in an old part against tested ReLoop stock and pay only the difference | **Used-parts marketplace** — real seller photos, filters, saved searches and price alerts |
+
+| Listing detail | Your account |
+|:---:|:---:|
+| <a href="docs/screenshots/readme/listing-1440.jpg"><img src="docs/screenshots/readme/listing-1440.jpg" alt="Marketplace listing detail with photos and buy panel" width="100%"></a> | <a href="docs/screenshots/readme/account-1440.jpg"><img src="docs/screenshots/readme/account-1440.jpg" alt="Student account dashboard overview" width="100%"></a> |
+| **Listing detail** — zoomable photos, disclosed defects and the buy panel | **Your account** — listings, purchases, sales, payments and notifications in one place |
+
+### Admin console
+
+| Admin console |
+|:---:|
+| <a href="docs/screenshots/readme/admin-1440.jpg"><img src="docs/screenshots/readme/admin-1440.jpg" alt="Admin console overview" width="100%"></a> |
+| **Admin console** — trade-in queue, listing moderation, reports, orders, users and audit activity |
+
+### Mobile (375 px)
+
+| Home | Book a repair | Marketplace |
+|:---:|:---:|:---:|
+| <a href="docs/screenshots/readme/home-375.jpg"><img src="docs/screenshots/readme/home-375.jpg" alt="Mobile home page at 375 pixels" width="100%"></a> | <a href="docs/screenshots/readme/book-375.jpg"><img src="docs/screenshots/readme/book-375.jpg" alt="Mobile booking flow at 375 pixels" width="100%"></a> | <a href="docs/screenshots/readme/market-375.jpg"><img src="docs/screenshots/readme/market-375.jpg" alt="Mobile marketplace listing at 375 pixels" width="100%"></a> |
+
+Full-page captures of every screen live in [`docs/screenshots/`](docs/screenshots/).
+Refresh the README gallery and full-page set with:
+
+```bash
+# macOS / Linux
+CAPTURE_SCREENSHOTS=1 npx playwright test src/e2e/screenshots.spec.ts
+
+# Windows PowerShell
+$env:CAPTURE_SCREENSHOTS='1'; npx playwright test src/e2e/screenshots.spec.ts
+```
 
 ## What is included
 
@@ -41,9 +121,9 @@ tracked postage, and manage everything from account and admin dashboards).
 | `/market/:id` | Listing detail: gallery with zoom, defects, compatibility, seller card, collection/postage buy panel, report action |
 | `/market/:id/edit` | Edit an owned listing; sold, reserved and removed listings are locked with an explanation |
 | `/login`, `/register` | Self-hosted email + password account entry |
-| `/account` and `/account/{exchanges,listings,purchases,sales,history,payments,notifications}` | Account dashboard shell with live counts, exchange requests, listings, orders, payment ledger and notifications |
+| `/account`, `/account/*` | Account dashboard shell with live counts: overview, exchanges, listings, purchases, sales, history, payments and notifications |
 | `/account/exchanges/:id` | Exchange request detail, status timeline, confirmed valuation and recorded/card payment |
-| `/admin` and `/admin/{trade-ins,listings,reports,orders,users}` | Admin console: overview, trade-in queue, listing moderation, reports, orders/payments, account suspension |
+| `/admin`, `/admin/*` | Admin console: overview, trade-in queue, listing moderation, reports, orders/payments and account suspension |
 | `/admin/trade-ins/:id` | Trade-in assessment: private photos, old-part details, indicative vs assessed value, approve/reject, mark paid, complete |
 | `*` | Friendly not-found page with routes back to home and booking |
 
@@ -204,8 +284,11 @@ the database.
 with a fresh in-memory database, an isolated upload directory
 (`server/uploads/e2e/`), rate limits disabled, recorded payments, and a seeded
 admin (`admin@reloop.test` / `reloop-e2e-admin-password` from the Playwright
-config), then drives Microsoft Edge via Playwright (`channel: 'msedge'`). The
-suite runs serially because specs share the in-memory server.
+config), then drives Microsoft Edge via Playwright (`channel: 'msedge'`). When
+`CI` is set (for example on GitHub Actions), the config switches to
+Playwright's bundled Chromium (`channel: 'chromium'`) so Linux runners do not
+need Edge installed. The suite runs serially because specs share the in-memory
+server, and `E2E_SKIP_BUILD=1` reuses an existing `dist/` build.
 
 Coverage includes:
 
@@ -224,9 +307,11 @@ Coverage includes:
   payout; plus report → admin removal with reason → public 404 and seller
   reason in listings/notifications.
 - `src/e2e/responsive.spec.ts` — horizontal-overflow and main-landmark checks at
-  375, 768, 1024 and 1440 px across public pages, signed-in account/listing/
-  exchange pages and admin pages, mobile menu behaviour, skip link, active
-  navigation state and home CTA routing.
+  320, 375, 390, 768, 820, 1024, 1280 and 1440 px across public pages, signed-in
+  account/listing/exchange pages and admin pages, compact-header/dashboard-tab/
+  account-menu checks, short-landscape (667×375 and 844×390) booking-flow and
+  photo-zoom dialog checks, mobile menu behaviour, skip link, active navigation
+  state and home CTA routing.
 - `src/e2e/accessibility.spec.ts` — axe-core WCAG A/AA scans on public pages,
   booking states, account pages, listing/exchange forms and detail pages, and
   every admin page, plus visible keyboard focus and reduced-motion checks.
@@ -234,41 +319,53 @@ Coverage includes:
   availability contract, server-side pricing (client totals ignored), 422 field
   details, generic 404 lookup, security headers.
 - `src/e2e/screenshots.spec.ts` — opt-in documentation screenshot capture
-  (`CAPTURE_SCREENSHOTS=1`) that refreshes images under `docs/screenshots/`.
+  (`CAPTURE_SCREENSHOTS=1`) that refreshes full-page images under
+  `docs/screenshots/` and the desktop/mobile README gallery in
+  `docs/screenshots/readme/`.
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on pushes to `main` and pull requests on
+`ubuntu-latest` with Node 22: `npm ci`, lint, type-check and production build,
+unit/component/API tests with coverage, then the Playwright suite against
+bundled Chromium (`CI=true` switches the Playwright project from Edge to
+Chromium). Playwright reports and test results upload as artifacts on failure.
 
 ## Architecture
 
 ```
-shared/                  Catalog, parts, pricing, valuation, validation, saved-search and repair-replace rules
+shared/                  Catalog, parts, pricing, valuation and validation rules
 server/
-  index.js               Entry: PORT, MongoDB app DB, admin seed, parts seed, serves dist/
-  app.js                 Express app: Helmet CSP, raw Stripe webhook, JSON limit, routes, SPA fallback
+  index.js               Entry: PORT, app DB, admin seed, parts seed, serves dist/
+  app.js                 Express app: Helmet CSP, raw webhook, JSON limit, routes, SPA fallback
   availability.js        London-time day/slot generation, capacity and slot checks
   store.js               JSON-file booking store (loaded at start, written on change)
   mongo.js               Lazy MongoDB Atlas client, database accessors and ping helper
-  db/                    Store adapter (memory + Mongo), repositories, indexes, contract tests
-  auth/                  Argon2id hashing, opaque sessions, CSRF, auth middleware, admin seeding
-  domain/                Trade-ins, listings, orders, images, saved searches, notifications, account, admin users
-  routes/                Auth, images, exchange, orders, stripe webhook, market, saved searches, account, admin
+  db/                    Store adapter (memory + Mongo), repositories, indexes, tests
+  auth/                  Argon2id hashing, sessions, CSRF, auth middleware, admin seed
+  domain/                Trade-ins, listings, orders, images, saved searches, accounts, admin
+  routes/                Auth, images, exchange, orders, stripe webhook, market, account, admin
   payments/              Stripe test-mode Checkout + recorded-payment fallback
-  images/                Magic-byte sniffing, dimension reads, sharded byte-identical storage
+  images/                Magic-byte sniffing, dimensions, sharded byte-identical storage
   uploads/               Runtime originals (git-ignored; e2e/ is the isolated test dir)
   data/                  bookings.json (runtime, git-ignored) and e2e-bookings.json
 scripts/                 e2e-server.mjs, create-admin.mjs, mongo-init.mjs, mongo-ping.mjs
 src/
   pages/
-    exchange/            Exchange landing, parts browser, part detail, trade-in form, request detail
-    market/              Marketplace browse, listing detail, create/edit listing flow, saved searches
-    account/             Account shell, overview, exchanges, listings, purchases, sales, history, payments, notifications
-    admin/               Admin shell, overview, trade-in queue/assessment, listings, reports, orders, users
-    ...                  Existing Home, Services, HowItWorks, Impact, Help, Book, Confirmation, Manage, NotFound, Auth
-  components/            Layout, header/footer, account menu, cards, fields, error summary, parts/* marketplace components
-  lib/                   API clients, auth context, formatting, URL/form helpers, dashboard/resource hooks
-  styles/                tokens.css, base.css, components.css, pages.css, booking.css, marketplace.css
+    exchange/            Exchange landing, parts browser, detail, trade-in form, request detail
+    market/              Marketplace browse, listing detail, create/edit flow, saved searches
+    account/             Account shell, overview, exchanges, listings, orders, payments, alerts
+    admin/               Admin shell, trade-in queue/assessment, moderation, orders, users
+    ...                  Home, Services, HowItWorks, Impact, Help, Book, Manage, Auth
+  components/            Layout, header/footer, cards, fields, error summary, parts/* UI
+  lib/                   API clients, auth context, formatting, URL/form and dashboard hooks
+  styles/                tokens, base, components, pages, booking, marketplace, responsive CSS
   e2e/                   Playwright journeys, accessibility/responsive checks and helpers
-design-system/           Brand-adapted design system notes (MASTER.md + gallery/marketplace rules)
+  App.tsx                Routes; home is eager, every other page is lazy-loaded with Suspense
+.github/workflows/       GitHub Actions CI: lint, build, unit/API tests, Playwright E2E
+design-system/           Brand-adapted design notes (MASTER.md + gallery/marketplace rules)
 docs/CREDITS.md          Stock-photo source, licence and attribution records
-docs/screenshots/        Refreshed documentation screenshots (booking + exchange/marketplace/dashboards)
+docs/screenshots/        Full-page docs screenshots plus the README gallery in readme/
 docs/superpowers/        Approved design spec and implementation plan
 ```
 
@@ -489,8 +586,9 @@ This is a coursework prototype, not a live trading system:
   or missing photos render “No real product photo available.”
 - Automated axe-core scans cover all primary pages, booking states, exchange
   and marketplace public pages, signed-in forms/account pages and every admin
-  page; responsive checks cover 375, 768, 1024 and 1440 px with no horizontal
-  overflow. New UI keeps the cream/paper/forest/lime palette and Fraunces +
+  page; responsive checks cover 320, 375, 390, 768, 820, 1024, 1280 and 1440 px
+  (plus 667×375 and 844×390 short-landscape booking and photo-zoom flows) with
+  no horizontal overflow. New UI keeps the cream/paper/forest/lime palette and Fraunces +
   Manrope typography; marketplace component rules live in
   `design-system/reloop-tech/MASTER.md`.
 

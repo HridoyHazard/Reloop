@@ -61,7 +61,7 @@ The proposal describes the final outcome as an "online booking website mockup" w
 - **Tone:** warm, direct, quietly optimistic, editorially confident. Short sentences. No corporate jargon.
 - **Memorable detail:** a repair-ticket estimator with dashed stub, circular cut-outs and a large editorial serif price, sitting on a deep forest panel with a loop motif. The "loop" idea recurs in circular badge shapes, ticketing and progress bars.
 - **Visual system:** flat colour blocks, thin warm borders, generous type scale, lime accents used sparingly, real brand mark from the supplied logo. No gradients, stock photography or emoji icons. Icons come from Lucide.
-- **Responsive contract:** 375px, 768px, 1024px, 1440px. Navigation collapses to an accessible mobile menu under 920px; booking summary stacks below the form below 980px; all touch targets at least 44px.
+- **Responsive contract:** 320px, 375px, 390px, 768px, 820px, 1024px, 1280px and 1440px, plus short-landscape 667×375 and 844×390. Navigation collapses to an accessible mobile menu under 920px; booking summary stacks below the form below 980px; all touch targets at least 44px.
 
 ## Pages and content
 

@@ -37,7 +37,7 @@ These were settled explicitly with the user and are binding for this build.
 - Give admins a queue to assess trade-ins, set values, moderate listings and resolve reports.
 - Never show a stock photo or a generated image as if it were a real part.
 - Keep every price, fee and total authoritative on the server.
-- Meet WCAG 2.2 AA on every new page, at 375/768/1024/1440 px.
+- Meet WCAG 2.2 AA on every new page, at 320/375/390/768/820/1024/1280/1440 px.
 
 ## Non-goals
 
@@ -342,7 +342,7 @@ The marketplace must feel like the same site, not a bolted-on shop.
 - Status is always text plus icon; `ConditionBadge` and order status never rely on colour.
 - Focus rings are visible on every interactive element; touch targets are at least 44 px.
 - Contrast meets 4.5:1 for body text and 3:1 for large text and UI borders. Lime is only used as a background behind ink text.
-- Axe scans run on every new page in the existing Playwright suite; overflow checks run at 375, 768, 1024 and 1440 px.
+- Axe scans run on every new page in the existing Playwright suite; overflow checks run at 320, 375, 390, 768, 820, 1024, 1280 and 1440 px (later responsive hardening also covers short-landscape 667×375 and 844×390 booking and photo-zoom flows).
 
 ## Security
 

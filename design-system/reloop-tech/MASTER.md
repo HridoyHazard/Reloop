@@ -239,8 +239,9 @@ new palette or typography.
 - **Plain text copy:** descriptions, defects and rejection reasons render with
   `white-space: pre-wrap` (`.mp-prose`) and no `dangerouslySetInnerHTML`.
 - **Accessibility checks:** every new page is scanned by axe-core with no
-  serious/critical violations, and overflow-checked at 375, 768, 1024 and
-  1440 px (see `src/e2e/accessibility.spec.ts` and `responsive.spec.ts`).
+  serious/critical violations, and overflow-checked at 320, 375, 390, 768, 820,
+  1024, 1280 and 1440 px, plus short-landscape 667×375 and 844×390 (see
+  `src/e2e/accessibility.spec.ts` and `responsive.spec.ts`).
 
 ### Page Pattern
 
@@ -286,7 +287,7 @@ Before delivering UI code, verify:
 - [x] All interactive controls have visible focus states
 - [x] `prefers-reduced-motion` respected (marquee and long animations disabled)
 - [x] Text contrast meets 4.5:1 (axe-core scans pass on all pages)
-- [x] Responsive at 375, 768, 1024 and 1440 px with no horizontal overflow
+- [x] Responsive at 320, 375, 390, 768, 820, 1024, 1280 and 1440 px (plus short-landscape 667×375 and 844×390) with no horizontal overflow
 - [x] Touch targets ≥ 44px for primary controls
 - [x] Active nav state announced with `aria-current="page"`
 - [x] Mobile menu closes on link click and Escape, restoring focus
